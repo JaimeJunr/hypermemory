@@ -160,7 +160,8 @@ test("o arquivo de resumo não é lido como handoff por outra sessão", async ()
 });
 
 // Achados do Codex no PR 5 (2026-11-20).
-const DELIVERED_MARK = "<!-- hypermemory: entregue -->";
+const DELIVERED_MARK = "<!-- thinkback: entregue -->";
+const LEGACY_DELIVERED_MARK = "<!-- hypermemory: entregue -->";
 
 test("handoff pego por sessão que fechou antes do primeiro prompt volta para a sessão seguinte", async () => {
   const io = new FakeSessionIo({ [`${DIR}/handoff-2026-11-19-090000-11111111.md`]: open("11111111", "notas.txt") });
@@ -174,6 +175,15 @@ test("depois de entregue, o handoff pego não volta para outra sessão", async (
   await prepareSummary(io, "entregue-0000");
   const path: string = summaryPath("/home/u", "/repo", "entregue-0000");
   io.files.set(path, `${DELIVERED_MARK}\n${io.files.get(path)}`);
+  await prepareSummary(io, "seguinte-0000");
+  expect(io.files.get(summaryPath("/home/u", "/repo", "seguinte-0000"))).toBeUndefined();
+});
+
+test("resumo já entregue com a marca antiga (hypermemory) também não volta para outra sessão", async () => {
+  const io = new FakeSessionIo({ [`${DIR}/handoff-2026-11-19-090000-11111111.md`]: open("11111111", "notas.txt") });
+  await prepareSummary(io, "entregue-0000");
+  const path: string = summaryPath("/home/u", "/repo", "entregue-0000");
+  io.files.set(path, `${LEGACY_DELIVERED_MARK}\n${io.files.get(path)}`);
   await prepareSummary(io, "seguinte-0000");
   expect(io.files.get(summaryPath("/home/u", "/repo", "seguinte-0000"))).toBeUndefined();
 });

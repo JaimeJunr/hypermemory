@@ -41,7 +41,7 @@ class FakeScopedMigrationIO extends FakeMigrationIO {
 }
 
 test("shared migration skips all personal pages with or without a pre-existing shared marker", (): void => {
-  for (const index of [undefined, markedIndex("<!-- hypermemory-scope: shared -->\n")]) {
+  for (const index of [undefined, markedIndex("<!-- thinkback-scope: shared -->\n")]) {
     const io: FakeScopedMigrationIO = new FakeScopedMigrationIO(index);
     const result: ReturnType<typeof runMigration> = runMigration([...WIKI_ARGS, "--scope", "shared", "--apply"], io);
     expect(result.exitCode).toBe(0);
@@ -54,7 +54,7 @@ test("shared migration skips all personal pages with or without a pre-existing s
 });
 
 test("split migration previews paths, writes two separate indexes, validates both, and is idempotent", (): void => {
-  const io: FakeScopedMigrationIO = new FakeScopedMigrationIO(markedIndex("<!-- hypermemory-scope: shared -->\n"));
+  const io: FakeScopedMigrationIO = new FakeScopedMigrationIO(markedIndex("<!-- thinkback-scope: shared -->\n"));
   const args: string[] = [...WIKI_ARGS, ...PERSONAL_ARGS, "--scope", "project"];
   const dry: ReturnType<typeof runMigration> = runMigration(args, io);
   expect(dry.exitCode).toBe(0);
@@ -77,9 +77,9 @@ test("split migration previews paths, writes two separate indexes, validates bot
 });
 
 test("migration validates both destinations even when one has issues", (): void => {
-  const io: FakeScopedMigrationIO = new FakeScopedMigrationIO(markedIndex("<!-- hypermemory-scope: shared -->\n"));
+  const io: FakeScopedMigrationIO = new FakeScopedMigrationIO(markedIndex("<!-- thinkback-scope: shared -->\n"));
   Object.assign(io.personal.files, {
-    "MEMORY.md": markedIndex("<!-- hypermemory-scope: personal -->\n"),
+    "MEMORY.md": markedIndex("<!-- thinkback-scope: personal -->\n"),
     "LOG.md": "bad\n",
   });
   const result: ReturnType<typeof runMigration> = runMigration([...WIKI_ARGS, ...PERSONAL_ARGS, "--apply"], io);
@@ -96,17 +96,17 @@ test("OptMem marks new destinations with default or explicit scope and never cha
     const io: FakeScopedMigrationIO = new FakeScopedMigrationIO();
     expect(runMigration([...OPT_ARGS, ...flags, "--apply"], io).exitCode).toBe(0);
     const index: string | undefined = io.target.files["MEMORY.md"];
-    expect(index?.split("\n")[1]).toBe(`<!-- hypermemory-scope: ${scope} -->`);
+    expect(index?.split("\n")[1]).toBe(`<!-- thinkback-scope: ${scope} -->`);
     expect(runMigration([...OPT_ARGS, "--scope", "shared", "--apply"], io).exitCode).toBe(0);
     expect(io.target.files["MEMORY.md"]).toBe(index);
   }
 });
 
 test("migration refuses a malformed scope or a shared personal destination before writing", (): void => {
-  const io: FakeScopedMigrationIO = new FakeScopedMigrationIO(markedIndex("<!-- hypermemory-scope: invalid -->\n"));
+  const io: FakeScopedMigrationIO = new FakeScopedMigrationIO(markedIndex("<!-- thinkback-scope: invalid -->\n"));
   expect(runMigration([...WIKI_ARGS, "--apply"], io).output.join()).toContain('MEMORY.md:2: scope: received "invalid"');
   io.target.files["MEMORY.md"] = markedIndex();
-  io.personal.files["MEMORY.md"] = markedIndex("<!-- hypermemory-scope: shared -->\n");
+  io.personal.files["MEMORY.md"] = markedIndex("<!-- thinkback-scope: shared -->\n");
   expect(runMigration([...WIKI_ARGS, ...PERSONAL_ARGS, "--apply"], io).output.join()).toContain(
     'scope: received "shared"',
   );
@@ -115,7 +115,7 @@ test("migration refuses a malformed scope or a shared personal destination befor
 
 test("overflow archiving retains line two for explicit shared and personal indexes", (): void => {
   for (const scope of ["shared", "personal"]) {
-    const marker: string = `<!-- hypermemory-scope: ${scope} -->\n`;
+    const marker: string = `<!-- thinkback-scope: ${scope} -->\n`;
     const original: string = markedIndex(marker + "entry\n".repeat(149));
     const changes: ReturnType<typeof planIndexes> = planIndexes(new Map([["MEMORY.md", original]]), [
       { name: "fact", kind: "concept", title: "Fact", description: "Fact" },

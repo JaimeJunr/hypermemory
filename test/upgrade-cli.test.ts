@@ -60,8 +60,8 @@ test("CLI rejects absent, empty, extra or unsupported arguments without opening 
 
 test("dry-run describes each step and changed file for an absent or existing index without writing", (): void => {
   for (const [files, summary] of [
-    [{}, "  MEMORY.md: create (31 bytes)"],
-    [{ "MEMORY.md": "# Index\n" }, "  MEMORY.md: update (8 → 39 bytes)"],
+    [{}, "  MEMORY.md: create (29 bytes)"],
+    [{ "MEMORY.md": "# Index\n" }, "  MEMORY.md: update (8 → 37 bytes)"],
   ] as const) {
     const target: FakeUpgradeDestination = new FakeUpgradeDestination({ ...files });
     const result: ReturnType<typeof runUpgrade> = runUpgrade(["memory"], new FakeUpgradeIO(target));
@@ -146,7 +146,7 @@ test("apply validates the written directory and exits one for two kinds of issue
 
 test("newer formats are refused in both dry-run and apply mode without writes", (): void => {
   const io: FakeUpgradeIO = new FakeUpgradeIO(
-    new FakeUpgradeDestination({ "MEMORY.md": "<!-- hypermemory-format: 2 -->" }),
+    new FakeUpgradeDestination({ "MEMORY.md": "<!-- thinkback-format: 2 -->" }),
   );
   for (const flags of [[], ["--apply"]]) {
     expect(runUpgrade(["memory", ...flags], io)).toEqual({

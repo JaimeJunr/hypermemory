@@ -24,12 +24,12 @@ function migrationIO(files: Record<string, string>): FakeMigrationIO {
 
 test("both importers refuse to write to legacy destinations with either a missing or older marker", (): void => {
   for (const args of [OPT_ARGS, WIKI_ARGS]) {
-    for (const index of ["# Index\n", "<!-- hypermemory-format: 0 -->\n"]) {
+    for (const index of ["# Index\n", "<!-- thinkback-format: 0 -->\n"]) {
       const files: Record<string, string> = { "MEMORY.md": index };
       const io: FakeMigrationIO = migrationIO(files);
       const result: ReturnType<typeof runMigration> = runMigration([...args, "--apply"], io);
       expect(result.exitCode).toBe(1);
-      expect(result.output.join()).toContain("expected hypermemory-format 1; run hypermemory upgrade /dest");
+      expect(result.output.join()).toContain("expected thinkback-format 1; run hypermemory upgrade /dest");
       expect(io.target.writes).toEqual([]);
       expect(io.target.files).toEqual({ "MEMORY.md": index });
     }
@@ -38,7 +38,7 @@ test("both importers refuse to write to legacy destinations with either a missin
 
 test("both importers refuse future destinations and preserve their contents", (): void => {
   for (const args of [OPT_ARGS, WIKI_ARGS]) {
-    const files: Record<string, string> = { "MEMORY.md": "<!-- hypermemory-format: 2 -->\n" };
+    const files: Record<string, string> = { "MEMORY.md": "<!-- thinkback-format: 2 -->\n" };
     const io: FakeMigrationIO = migrationIO(files);
     const result: ReturnType<typeof runMigration> = runMigration([...args, "--apply"], io);
     expect(result.exitCode).toBe(1);

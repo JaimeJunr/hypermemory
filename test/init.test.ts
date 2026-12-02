@@ -41,12 +41,12 @@ test("init previews and creates exact scoped skeletons for shared and personal",
     const dry: Invocation = invokeWrapper(directory, "--scope", scope);
     expect(dry.exitCode).toBe(0);
     expect(dry.output).toContain("Dry run");
-    expect(dry.output).toContain(`<!-- hypermemory-scope: ${scope} -->`);
+    expect(dry.output).toContain(`<!-- thinkback-scope: ${scope} -->`);
     expect(existsSync(directory)).toBe(false);
     expect(init(directory, "--scope", scope, "--apply").exitCode).toBe(0);
     expect(readdirSync(directory).sort()).toEqual(["LOG.md", "MEMORY.md"]);
     expect(readFileSync(join(directory, "MEMORY.md"), "utf8")).toBe(
-      markedIndex(`<!-- hypermemory-scope: ${scope} -->\n${skeleton}`),
+      markedIndex(`<!-- thinkback-scope: ${scope} -->\n${skeleton}`),
     );
     expect(readFileSync(join(directory, "LOG.md"), "utf8")).toBe(readFileSync("memory/LOG.md", "utf8"));
   }
@@ -66,7 +66,7 @@ test("init inserts only line two, preserving LF and CRLF, then reports the exist
     expect(readFileSync(index, "utf8")).toBe(original);
     expect(init(directory, "--scope", "shared", "--apply").exitCode).toBe(0);
     const updated: string = markedIndex(
-      `<!-- hypermemory-scope: shared -->${newline}# Index${newline}Last line`,
+      `<!-- thinkback-scope: shared -->${newline}# Index${newline}Last line`,
       newline,
     );
     expect(readFileSync(index, "utf8")).toBe(updated);
@@ -102,7 +102,7 @@ test("init reports existing scoped formats and refuses to insert into a legacy o
   const index: string = join(directory, "MEMORY.md");
   for (const [content, expected] of [
     ["# Legacy\n", "run hypermemory upgrade"],
-    ["<!-- hypermemory-format: 2 -->\n", "expected at most 1"],
+    ["<!-- thinkback-format: 2 -->\n", "expected at most 1"],
   ] as const) {
     writeFileSync(index, content);
     const result: Invocation = init(directory, "--scope", "project", "--apply");
@@ -110,7 +110,7 @@ test("init reports existing scoped formats and refuses to insert into a legacy o
     expect(result.output).toContain(expected);
     expect(readFileSync(index, "utf8")).toBe(content);
   }
-  const future: string = "<!-- hypermemory-format: 2 -->\n<!-- hypermemory-scope: personal -->\n";
+  const future: string = "<!-- thinkback-format: 2 -->\n<!-- thinkback-scope: personal -->\n";
   writeFileSync(index, future);
   expect(init(directory, "--scope", "project", "--apply")).toEqual({
     exitCode: 0,
@@ -155,7 +155,7 @@ class FakeInitIO implements InitIO {
 }
 
 test("init expands a home-relative destination and rejects invalid scope markers without writing", (): void => {
-  for (const marker of ["<!-- hypermemory-scope: invalid -->", "<!-- hypermemory-scope: shared"]) {
+  for (const marker of ["<!-- thinkback-scope: invalid -->", "<!-- thinkback-scope: shared"]) {
     const io: FakeInitIO = new FakeInitIO(new FakeInitDestination(markedIndex(marker)));
     const result: ReturnType<typeof runInit> = runInit(["~/.claude/hypermemory", "--scope", "personal", "--apply"], io);
     expect(result.exitCode).toBe(1);
@@ -177,7 +177,7 @@ test("init applies one index write and surfaces a blocked write from its destina
         {
           file: "MEMORY.md",
           before: index,
-          content: markedIndex("<!-- hypermemory-scope: shared -->\n"),
+          content: markedIndex("<!-- thinkback-scope: shared -->\n"),
         },
       ],
     ];

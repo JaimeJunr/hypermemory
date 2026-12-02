@@ -26,8 +26,8 @@ type Command = "init" | "upgrade" | "migrate";
 
 const HEADERS: Record<ExistingIndex["header"], readonly string[]> = {
   none: [],
-  format: ["<!-- hypermemory-format: 1 -->"],
-  scoped: ["<!-- hypermemory-format: 1 -->", "<!-- hypermemory-scope: shared -->"],
+  format: ["<!-- thinkback-format: 1 -->"],
+  scoped: ["<!-- thinkback-format: 1 -->", "<!-- thinkback-scope: shared -->"],
 };
 
 function render({ lines, padding, header, newline }: ExistingIndex): string {

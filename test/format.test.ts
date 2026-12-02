@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { runCli } from "../src/cli";
+import { formatMarker, readFormat, readScope, scopeMarker, scopeMarkerIssue } from "../src/format";
 import { FakeMemoryReader, FakePreviousLogReader } from "./fixtures";
 
 function checkFormat(files: Readonly<Record<string, string>>): ReturnType<typeof runCli> {
@@ -17,7 +18,7 @@ test("check reports a missing first-line marker and gives an upgrade hint", (): 
   for (const files of fixtures) {
     expect(checkFormat(files)).toEqual({
       exitCode: 1,
-      output: ["MEMORY.md:1: format: received missing, expected hypermemory-format 1; run hypermemory upgrade fixture"],
+      output: ["MEMORY.md:1: format: received missing, expected thinkback-format 1; run hypermemory upgrade fixture"],
     });
   }
 });
@@ -40,7 +41,7 @@ test("the upgrade hint quotes directory arguments with spaces or shell punctuati
 test("check reports an older explicit marker and gives an upgrade hint", (): void => {
   expect(checkFormat({ "MEMORY.md": "<!-- hypermemory-format: 0 -->\n" })).toEqual({
     exitCode: 1,
-    output: ["MEMORY.md:1: format: received 0, expected hypermemory-format 1; run hypermemory upgrade fixture"],
+    output: ["MEMORY.md:1: format: received 0, expected thinkback-format 1; run hypermemory upgrade fixture"],
   });
 });
 
@@ -60,4 +61,22 @@ test("check accepts the current version with LF or CRLF", (): void => {
       output: ["ok: 0 memory files, MEMORY.md 1 lines, scope project"],
     });
   }
+});
+
+test("o marcador de formato e o de escopo escritos usam o nome Thinkback", (): void => {
+  expect(formatMarker(1)).toBe("<!-- thinkback-format: 1 -->");
+  expect(scopeMarker("shared")).toBe("<!-- thinkback-scope: shared -->");
+});
+
+test("o marcador novo e o antigo (hypermemory-) são lidos do mesmo jeito", (): void => {
+  for (const prefix of ["thinkback", "hypermemory"]) {
+    const index: string = `<!-- ${prefix}-format: 1 -->\n<!-- ${prefix}-scope: shared -->\n# Index\n`;
+    expect(readFormat(index)).toBe(1n);
+    expect(readScope(index)).toBe("shared");
+  }
+});
+
+test("um valor de escopo inválido é reportado também com o marcador novo", (): void => {
+  const issue = scopeMarkerIssue("<!-- thinkback-format: 1 -->\n<!-- thinkback-scope: public -->\n");
+  expect(issue?.line).toBe(2);
 });

@@ -106,6 +106,18 @@ test("pasta de projeto com caminho longo fica dentro do limite de 255 bytes e ig
   expect(projectSlug("/mnt/xs1000/me/my.repo")).toBe("-mnt-xs1000-me-my-repo");
 });
 
-test("a marca de entregue é a mesma no hook e no mod", (): void => {
+test("a marca de entregue é a mesma no hook e no mod, com o nome Thinkback", (): void => {
   expect(DELIVERED).toBe(DELIVERED_MARK);
+  expect(DELIVERED).toBe("<!-- thinkback: entregue -->");
+});
+
+test("resumo com a marca antiga (hypermemory) não é entregue de novo", (): void => {
+  const { home, done } = disk();
+  try {
+    const path: string = seed(home, "## Resumo da sessão anterior\n\nOnde parou: notas.txt");
+    writeFileSync(path, `<!-- hypermemory: entregue -->\n${readFileSync(path, "utf8")}`);
+    expect(prompt(home)).toBeUndefined();
+  } finally {
+    done();
+  }
 });
