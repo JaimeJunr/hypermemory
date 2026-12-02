@@ -85,7 +85,7 @@ export class FakeMigrationDestination implements MigrationDestination {
 export class FakeMigrationIO implements MigrationIO {
   readonly home: string = "/home/test";
   readonly skeleton: Skeleton = {
-    memory: markedIndex("<!-- Índice Hypermemory: teste -->\n"),
+    memory: markedIndex("<!-- Índice Thinkback: teste -->\n"),
     log: "<!-- AAAA-MM-DD | kind | texto -->\n",
   };
   readonly opened: string[][] = [];

@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { checkPrRules } from "../scripts/check-pr-rules";
 
 test("mudança em src, mod ou bin sem CHANGELOG reprova", (): void => {
-  for (const file of ["src/aging.ts", "mod/hooks/session-flow.ts", "bin/hypermemory"]) {
+  for (const file of ["src/aging.ts", "mod/hooks/session-flow.ts", "bin/thinkback"]) {
     expect(checkPrRules([file])).toEqual([expect.stringContaining("CHANGELOG.md")]);
   }
 });

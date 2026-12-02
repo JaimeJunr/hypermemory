@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Teste de ponta a ponta: roda o Claude Code headless num repositório temporário
-# com o bloco do Hypermemory e confere se a memória gravada segue o padrão.
+# com o bloco do Thinkback e confere se a memória gravada segue o padrão.
 # Gasta cota do Claude: fica fora do pre-push e roda só sob demanda.
 #
 # Uso: e2e/rodar.sh [cenário ...]   (sem argumento roda todos)

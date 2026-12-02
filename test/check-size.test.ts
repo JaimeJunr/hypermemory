@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { checkSize } from "../scripts/check-size";
 
 function fixture(run: (root: string) => void): void {
-  const root = mkdtempSync(join(tmpdir(), "hypermemory-size-"));
+  const root = mkdtempSync(join(tmpdir(), "thinkback-size-"));
   try {
     mkdirSync(join(root, "src", "nested"), { recursive: true });
     mkdirSync(join(root, "test"));

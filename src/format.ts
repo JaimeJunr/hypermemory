@@ -71,12 +71,12 @@ function versionIssue(version: bigint | undefined, expected: string): Issue {
 }
 
 export function newerFormatIssue(version: bigint): Issue {
-  return versionIssue(version, `at most ${CURRENT_FORMAT}; update Hypermemory`);
+  return versionIssue(version, `at most ${CURRENT_FORMAT}; update Thinkback`);
 }
 
 export function formatVersionIssue(version: bigint | undefined, directory?: string): Issue | undefined {
   if (version === BigInt(CURRENT_FORMAT)) return undefined;
   if (version !== undefined && version > CURRENT_FORMAT) return newerFormatIssue(version);
   const path: string = directory === undefined ? "<dir>" : directoryArgument(directory);
-  return versionIssue(version, `thinkback-format ${CURRENT_FORMAT}; run hypermemory upgrade ${path}`);
+  return versionIssue(version, `thinkback-format ${CURRENT_FORMAT}; run thinkback upgrade ${path}`);
 }

@@ -151,7 +151,7 @@ test("newer formats are refused in both dry-run and apply mode without writes", 
   for (const flags of [[], ["--apply"]]) {
     expect(runUpgrade(["memory", ...flags], io)).toEqual({
       exitCode: 1,
-      output: ["MEMORY.md:1: format: received 2, expected at most 1; update Hypermemory"],
+      output: ["MEMORY.md:1: format: received 2, expected at most 1; update Thinkback"],
     });
   }
   expect(io.target.operations).toEqual([]);

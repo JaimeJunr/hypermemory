@@ -124,7 +124,7 @@ test("planner orders per-step changes by file and distinguishes creates from upd
 test("planner rejects markers higher than the current version without running a migration", (): void => {
   for (const version of [2, 380]) {
     expect(() => planUpgrade(new Map([["MEMORY.md", formatMarker(version)]]))).toThrow(
-      `received ${version}, expected at most 1; update Hypermemory`,
+      `received ${version}, expected at most 1; update Thinkback`,
     );
   }
 });

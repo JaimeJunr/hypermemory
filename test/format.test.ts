@@ -18,7 +18,7 @@ test("check reports a missing first-line marker and gives an upgrade hint", (): 
   for (const files of fixtures) {
     expect(checkFormat(files)).toEqual({
       exitCode: 1,
-      output: ["MEMORY.md:1: format: received missing, expected thinkback-format 1; run hypermemory upgrade fixture"],
+      output: ["MEMORY.md:1: format: received missing, expected thinkback-format 1; run thinkback upgrade fixture"],
     });
   }
 });
@@ -34,14 +34,14 @@ test("the upgrade hint quotes directory arguments with spaces or shell punctuati
       reader: new FakeMemoryReader({}),
       previousLog: new FakePreviousLogReader(),
     }));
-    expect(result.output[0]).toEndWith(`run hypermemory upgrade ${expected}`);
+    expect(result.output[0]).toEndWith(`run thinkback upgrade ${expected}`);
   }
 });
 
 test("check reports an older explicit marker and gives an upgrade hint", (): void => {
   expect(checkFormat({ "MEMORY.md": "<!-- hypermemory-format: 0 -->\n" })).toEqual({
     exitCode: 1,
-    output: ["MEMORY.md:1: format: received 0, expected thinkback-format 1; run hypermemory upgrade fixture"],
+    output: ["MEMORY.md:1: format: received 0, expected thinkback-format 1; run thinkback upgrade fixture"],
   });
 });
 
@@ -49,7 +49,7 @@ test("check rejects newer markers with an update hint", (): void => {
   for (const version of [2, 309, "9007199254740993"]) {
     expect(checkFormat({ "MEMORY.md": `<!-- hypermemory-format: ${version} -->\n` })).toEqual({
       exitCode: 1,
-      output: [`MEMORY.md:1: format: received ${version}, expected at most 1; update Hypermemory`],
+      output: [`MEMORY.md:1: format: received ${version}, expected at most 1; update Thinkback`],
     });
   }
 });

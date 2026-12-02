@@ -31,13 +31,13 @@ function seed(home: string, text: string): string {
   return path;
 }
 
-test("a abertura da sessão recebe as regras do Hypermemory, de qualquer origem", (): void => {
+test("a abertura da sessão recebe as regras do Thinkback, de qualquer origem", (): void => {
   for (const source of ["startup", "resume", "clear", "compact"]) {
     const text: string | undefined = contextFor(
       { hook_event_name: "SessionStart", source, session_id: SESSION, cwd: CWD },
       "/h",
     );
-    expect(text).toContain("## Memória (Hypermemory)");
+    expect(text).toContain("## Memória (Thinkback)");
   }
 });
 
@@ -83,7 +83,7 @@ test("rodado pelo Claude Code, imprime o JSON do hook com o contexto", (): void 
   );
   const parsed = JSON.parse(out);
   expect(parsed.hookSpecificOutput.hookEventName).toBe("SessionStart");
-  expect(parsed.hookSpecificOutput.additionalContext).toContain("## Memória (Hypermemory)");
+  expect(parsed.hookSpecificOutput.additionalContext).toContain("## Memória (Thinkback)");
 });
 
 test("entrada quebrada não trava a sessão: sai 0 e não imprime nada", (): void => {

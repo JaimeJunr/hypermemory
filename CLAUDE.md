@@ -1,4 +1,4 @@
-# hypermemory
+# thinkback
 
 - `bun run gate` - lint (Biome), `tsc`, tamanho e `bun test --coverage`; teste pesado passa por `heavy-run`.
 - Cobertura mínima de 80% de linhas e funções por arquivo (`bunfig.toml`): código que só roda em subprocesso não conta, então exporte a lógica e teste em processo.

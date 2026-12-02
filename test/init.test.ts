@@ -19,7 +19,7 @@ afterEach((): void => {
 });
 
 function fixture(): string {
-  const parent: string = mkdtempSync(join(tmpdir(), "hypermemory-init-"));
+  const parent: string = mkdtempSync(join(tmpdir(), "thinkback-init-"));
   temporary.push(parent);
   return join(parent, "nested", "memory");
 }
@@ -30,7 +30,7 @@ function init(directory: string, ...flags: string[]): Invocation {
 }
 
 function invokeWrapper(directory: string, ...flags: string[]): Invocation {
-  const result: Bun.ReadableSyncSubprocess = Bun.spawnSync(["bin/hypermemory", "init", directory, ...flags]);
+  const result: Bun.ReadableSyncSubprocess = Bun.spawnSync(["bin/thinkback", "init", directory, ...flags]);
   return { exitCode: result.exitCode, output: result.stdout.toString() + result.stderr.toString() };
 }
 
@@ -101,7 +101,7 @@ test("init reports existing scoped formats and refuses to insert into a legacy o
   mkdirSync(directory, { recursive: true });
   const index: string = join(directory, "MEMORY.md");
   for (const [content, expected] of [
-    ["# Legacy\n", "run hypermemory upgrade"],
+    ["# Legacy\n", "run thinkback upgrade"],
     ["<!-- thinkback-format: 2 -->\n", "expected at most 1"],
   ] as const) {
     writeFileSync(index, content);

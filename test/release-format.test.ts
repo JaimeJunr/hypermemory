@@ -12,6 +12,6 @@ test("the memory skeleton starts with the current marker followed by the existin
   const skeleton: string = await Bun.file(new URL("../memory/MEMORY.md", import.meta.url)).text();
   const [first, second] = skeleton.split(/\r?\n/, 2);
   expect(first).toBe(formatMarker(CURRENT_FORMAT));
-  expect(second).toStartWith("<!-- Índice Hypermemory:");
+  expect(second).toStartWith("<!-- Índice Thinkback:");
   expect(readFormat(skeleton)).toBe(BigInt(CURRENT_FORMAT));
 });
