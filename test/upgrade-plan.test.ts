@@ -17,7 +17,7 @@ test("registry steps are contiguous from zero through the current format", (): v
 });
 
 test("migration 0001 prepends its historical marker and leaves all other contents intact", (): void => {
-  for (const original of ["# Index", "# Index\r\nsecond", "<!-- hypermemory-format: 0 -->\n# Index"]) {
+  for (const original of ["# Index", "# Index\r\nsecond", "<!-- thinkback-format: 0 -->\n# Index"]) {
     const input: ReadonlyMap<string, string> = new Map([
       ["MEMORY.md", original],
       ["fact.md", "untouched"],
@@ -26,7 +26,7 @@ test("migration 0001 prepends its historical marker and leaves all other content
     const ending: string = original.includes("\r\n") ? "\r\n" : "\n";
     expect(migrated).toEqual(
       new Map([
-        ["MEMORY.md", `<!-- hypermemory-format: 1 -->${ending}${original}`],
+        ["MEMORY.md", `<!-- thinkback-format: 1 -->${ending}${original}`],
         ["fact.md", "untouched"],
       ]),
     );
@@ -36,7 +36,7 @@ test("migration 0001 prepends its historical marker and leaves all other content
 
 test("migration 0001 creates only the marker for an absent or empty index", (): void => {
   for (const input of [new Map<string, string>(), new Map([["MEMORY.md", ""]])]) {
-    expect(addMarker.apply(input)).toEqual(new Map([["MEMORY.md", "<!-- hypermemory-format: 1 -->\n"]]));
+    expect(addMarker.apply(input)).toEqual(new Map([["MEMORY.md", "<!-- thinkback-format: 1 -->\n"]]));
   }
 });
 
@@ -98,7 +98,7 @@ test("planner rejects missing steps and wrong output versions", (): void => {
   expect(() => planUpgrade(input, [])).toThrow(/received missing, expected a migration from format 0 to 1/);
   for (const version of [0, 2]) {
     const invalid: readonly RegisteredMigration[] = replacement(() => new Map([["MEMORY.md", formatMarker(version)]]));
-    expect(() => planUpgrade(input, invalid)).toThrow(`received ${version}, expected hypermemory-format 1`);
+    expect(() => planUpgrade(input, invalid)).toThrow(`received ${version}, expected thinkback-format 1`);
   }
 });
 

@@ -40,7 +40,7 @@ function assertValidOutput(
   const version: bigint | undefined = readFormat(output.get(MEMORY_INDEX) ?? "");
   if (version !== BigInt(entry.migration.to)) {
     throw new Error(
-      `${entry.id}: ${MEMORY_INDEX}:1: format: received ${version ?? "missing"}, expected hypermemory-format ${entry.migration.to}`,
+      `${entry.id}: ${MEMORY_INDEX}:1: format: received ${version ?? "missing"}, expected thinkback-format ${entry.migration.to}`,
     );
   }
 }

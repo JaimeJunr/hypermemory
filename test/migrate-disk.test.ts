@@ -66,7 +66,7 @@ test("disk migration dry run leaves a nested destination absent, and apply write
   expect(applied.output).toContain("ok: 0 memory files, MEMORY.md 3 lines, scope project");
   expect(readFileSync(join(dest, "MEMORY.md"), "utf8")).toBe(
     markedIndex(
-      `<!-- hypermemory-scope: project -->\n${readFileSync("memory/MEMORY.md", "utf8").split("\n").slice(1).join("\n")}`,
+      `<!-- thinkback-scope: project -->\n${readFileSync("memory/MEMORY.md", "utf8").split("\n").slice(1).join("\n")}`,
     ),
   );
   expect(readFileSync(join(dest, "LOG.md"), "utf8")).toBe(

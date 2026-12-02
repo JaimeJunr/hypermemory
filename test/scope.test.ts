@@ -17,15 +17,15 @@ test("scope defaults to project and only line two declares it", (): void => {
     exitCode: 0,
     output: ["ok: 0 memory files, MEMORY.md 1 lines, scope project"],
   });
-  const index: string = markedIndex("# Index\n<!-- hypermemory-scope: shared -->\n");
+  const index: string = markedIndex("# Index\n<!-- thinkback-scope: shared -->\n");
   expect(validate(index).output).toEqual(["ok: 0 memory files, MEMORY.md 3 lines, scope project"]);
 });
 
 test("scope reports an invalid value and malformed marker at line two", (): void => {
   for (const [marker, received] of [
-    ["<!-- hypermemory-scope: public -->", "public"],
-    ["<!-- hypermemory-scope: shared", "shared"],
-    ["<!-- hypermemory-scope:  -->", ""],
+    ["<!-- thinkback-scope: public -->", "public"],
+    ["<!-- thinkback-scope: shared", "shared"],
+    ["<!-- thinkback-scope:  -->", ""],
   ]) {
     expect(validate(markedIndex(`${marker}\r\n`, "\r\n"))).toEqual({
       exitCode: 1,
@@ -44,7 +44,7 @@ const FILES: Record<string, string> = {
 
 function withFiles(scope: string, files: Record<string, string>): ReturnType<typeof runCli> {
   const links: string[] = Object.keys(files).map((file: string): string => `- [Fact](${file})`);
-  return validate(markedIndex(`<!-- hypermemory-scope: ${scope} -->\n${links.join("\n")}\n`), files);
+  return validate(markedIndex(`<!-- thinkback-scope: ${scope} -->\n${links.join("\n")}\n`), files);
 }
 
 test("shared forbids user, profile, and boolean personal feedback with the received field", (): void => {
@@ -74,12 +74,12 @@ test("shared checks the scope of memories in subfolders such as archive/", (): v
     "archive/habit.md": memory("habit", "type: user\nkind: profile"),
     "archive/old/team.md": memory("team", "type: feedback\npersonal: false"),
   };
-  const result: ReturnType<typeof runCli> = validate(markedIndex("<!-- hypermemory-scope: shared -->\n"), nested);
+  const result: ReturnType<typeof runCli> = validate(markedIndex("<!-- thinkback-scope: shared -->\n"), nested);
   expect(result).toEqual({
     exitCode: 1,
     output: [
       'archive/habit.md: scope: received metadata.type "user" in a shared memory, expected it in the personal memory (~/.claude/hypermemory)',
     ],
   });
-  expect(validate(markedIndex("<!-- hypermemory-scope: project -->\n"), nested).exitCode).toBe(0);
+  expect(validate(markedIndex("<!-- thinkback-scope: project -->\n"), nested).exitCode).toBe(0);
 });

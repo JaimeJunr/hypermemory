@@ -47,7 +47,7 @@ function cases(): Case[] {
 
 function validatorFlags(content: string): boolean {
   const reader: FakeMemoryReader = new FakeMemoryReader({
-    "MEMORY.md": markedIndex("<!-- hypermemory-scope: shared -->\n- [Fact](fact.md)\n"),
+    "MEMORY.md": markedIndex("<!-- thinkback-scope: shared -->\n- [Fact](fact.md)\n"),
     "fact.md": content,
   });
   const result = runCli(["fixture"], (): MemorySources => ({ reader, previousLog: new FakePreviousLogReader() }));

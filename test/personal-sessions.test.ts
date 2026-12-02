@@ -10,7 +10,7 @@ import { markedIndex } from "./fixtures";
 function personalFolder(): string {
   const root: string = mkdtempSync(join(tmpdir(), "hm-sessoes-"));
   mkdirSync(join(root, "sessoes", "-repo"), { recursive: true });
-  writeFileSync(join(root, "MEMORY.md"), markedIndex("<!-- hypermemory-scope: personal -->\n"));
+  writeFileSync(join(root, "MEMORY.md"), markedIndex("<!-- thinkback-scope: personal -->\n"));
   const open: string = renderHandoff({ name: "handoff-2026-11-20-abcdef12", description: "d", body: "corpo" });
   writeFileSync(join(root, "sessoes", "-repo", "handoff-2026-11-20-abcdef12.md"), open);
   writeFileSync(join(root, "sessoes", "-repo", "handoff-2026-11-19-11111111.md"), claimedContent(open, "2026-11-20 s"));
@@ -32,7 +32,7 @@ test("a pasta pessoal com sessoes/<slug>/handoff-*.md passa no check, sem linha 
 test("handoff gravado pelo mod em memória shared não acusa escopo, pois é type project", (): void => {
   const root: string = personalFolder();
   try {
-    writeFileSync(join(root, "MEMORY.md"), markedIndex("<!-- hypermemory-scope: shared -->\n"));
+    writeFileSync(join(root, "MEMORY.md"), markedIndex("<!-- thinkback-scope: shared -->\n"));
     expect(runCli([root], openDirectory).exitCode).toBe(0);
   } finally {
     rmSync(root, { recursive: true, force: true });

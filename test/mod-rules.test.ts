@@ -9,6 +9,11 @@ import {
   scopeFromIndex,
 } from "../mod/hooks/scope-rules";
 
+test("scopeFromIndex lê o marcador novo (thinkback-) e o antigo (hypermemory-)", (): void => {
+  expect(scopeFromIndex("<!-- thinkback-format: 1 -->\n<!-- thinkback-scope: shared -->\n")).toBe("shared");
+  expect(scopeFromIndex("<!-- hypermemory-format: 1 -->\n<!-- hypermemory-scope: shared -->\n")).toBe("shared");
+});
+
 test("scopeFromIndex reads only line two, with LF or CRLF", (): void => {
   expect(scopeFromIndex("<!-- hypermemory-format: 1 -->\r\n<!-- hypermemory-scope: shared -->\r\n")).toBe("shared");
   expect(scopeFromIndex("<!-- hypermemory-scope: shared -->\n")).toBeUndefined();

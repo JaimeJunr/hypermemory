@@ -8,7 +8,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Mesma marca de handoff-rules.ts (DELIVERED_MARK): a sessão seguinte só reaproveita resumo sem ela.
-export const DELIVERED = "<!-- hypermemory: entregue -->";
+export const DELIVERED = "<!-- thinkback: entregue -->";
+// Resumos gravados antes da troca de nome ainda levam esta marca e contam como entregues.
+const LEGACY_DELIVERED = "<!-- hypermemory: entregue -->";
 const SLUG_LIMIT = 200;
 const RULES_PATH = join(dirname(fileURLToPath(import.meta.url)), "agent-rules.md");
 
@@ -43,7 +45,7 @@ function readOrUndefined(path) {
 /** @param {string} path @returns {string | undefined} */
 function deliverOnce(path) {
   const text = readOrUndefined(path);
-  if (text === undefined || text.startsWith(DELIVERED)) return undefined;
+  if (text === undefined || text.startsWith(DELIVERED) || text.startsWith(LEGACY_DELIVERED)) return undefined;
   writeFileSync(path, `${DELIVERED}\n${text}`);
   return text;
 }

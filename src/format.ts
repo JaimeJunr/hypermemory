@@ -1,16 +1,17 @@
 import { type Issue, receivedIssue } from "./issue";
 
+// O prefixo antigo (hypermemory-) continua lido: há memórias já gravadas com ele; só o novo é escrito.
 export const CURRENT_FORMAT: number = 1;
 export const MEMORY_INDEX: string = "MEMORY.md";
-const FORMAT_MARKER: RegExp = /^<!-- hypermemory-format: (\d+) -->$/;
-const SCOPE_MARKER: RegExp = /^<!-- hypermemory-scope: (.*) -->$/;
-const SCOPE_PREFIX: RegExp = /^[ \t]*<!--[ \t]*hypermemory-scope(?=[: \t]|-->|$)[ \t]*:?[ \t]*/;
+const FORMAT_MARKER: RegExp = /^<!-- (?:thinkback|hypermemory)-format: (\d+) -->$/;
+const SCOPE_MARKER: RegExp = /^<!-- (?:thinkback|hypermemory)-scope: (.*) -->$/;
+const SCOPE_PREFIX: RegExp = /^[ \t]*<!--[ \t]*(?:thinkback|hypermemory)-scope(?=[: \t]|-->|$)[ \t]*:?[ \t]*/;
 const SCOPE_NAMES = ["personal", "project", "shared"] as const;
 export type MemoryScope = (typeof SCOPE_NAMES)[number];
 export const SCOPE_VALUES: string = SCOPE_NAMES.join("|");
 
 export function formatMarker(version: number): string {
-  return `<!-- hypermemory-format: ${version} -->`;
+  return `<!-- thinkback-format: ${version} -->`;
 }
 
 export function readFormat(content: string): bigint | undefined {
@@ -24,7 +25,7 @@ export function isMemoryScope(value: unknown): value is MemoryScope {
 }
 
 export function scopeMarker(scope: MemoryScope): string {
-  return `<!-- hypermemory-scope: ${scope} -->`;
+  return `<!-- thinkback-scope: ${scope} -->`;
 }
 
 function secondLine(index: string): string {
@@ -77,5 +78,5 @@ export function formatVersionIssue(version: bigint | undefined, directory?: stri
   if (version === BigInt(CURRENT_FORMAT)) return undefined;
   if (version !== undefined && version > CURRENT_FORMAT) return newerFormatIssue(version);
   const path: string = directory === undefined ? "<dir>" : directoryArgument(directory);
-  return versionIssue(version, `hypermemory-format ${CURRENT_FORMAT}; run hypermemory upgrade ${path}`);
+  return versionIssue(version, `thinkback-format ${CURRENT_FORMAT}; run hypermemory upgrade ${path}`);
 }

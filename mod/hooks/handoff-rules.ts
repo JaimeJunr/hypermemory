@@ -43,7 +43,9 @@ export interface Selection {
 }
 
 // Marca que o hook de comando (inject-context.mjs, DELIVERED) põe no resumo ao entregá-lo.
-export const DELIVERED_MARK: string = "<!-- hypermemory: entregue -->";
+export const DELIVERED_MARK: string = "<!-- thinkback: entregue -->";
+// Resumos gravados antes da troca de nome ainda levam esta marca e contam como entregues.
+export const LEGACY_DELIVERED_MARK: string = "<!-- hypermemory: entregue -->";
 const SLUG_LIMIT: number = 200;
 
 // FNV-1a de 32 bits: o mesmo cálculo está em inject-context.mjs, para os dois lados acharem a mesma pasta.
@@ -204,7 +206,10 @@ export function newestHandoffNames(names: readonly string[]): string[] {
 // Sessões com resumo gravado e ainda não entregue: fecharam (ou não chegaram) antes do primeiro prompt.
 export function undeliveredSessions(summaries: readonly HandoffFile[]): Set<string> {
   const ids: string[] = summaries
-    .filter((entry: HandoffFile): boolean => !entry.content.startsWith(DELIVERED_MARK))
+    .filter(
+      (entry: HandoffFile): boolean =>
+        !entry.content.startsWith(DELIVERED_MARK) && !entry.content.startsWith(LEGACY_DELIVERED_MARK),
+    )
     .map((entry: HandoffFile): string => entry.file.replace(/^\.resumo-/, "").replace(/\.md$/, ""));
   return new Set(ids);
 }

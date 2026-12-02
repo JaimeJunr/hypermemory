@@ -7,6 +7,10 @@ e o projeto adota o [Versionamento Semântico 2.0.0](https://semver.org/lang/pt-
 
 ## [Unreleased]
 
+### Changed
+
+- Primeiro passo da troca de nome para Thinkback: os marcadores que o código escreve na memória passam a ser `<!-- thinkback-format: N -->` e `<!-- thinkback-scope: ... -->`, e a marca de resumo entregue passa a ser `<!-- thinkback: entregue -->`. A leitura aceita os dois prefixos (`thinkback-` e `hypermemory-`), então memória e resumo já gravados continuam valendo sem migração. O CLI, o plugin `hypermemory-escopo` e a pasta `~/.claude/hypermemory` mantêm o nome por enquanto. Versão antiga do plugin ou do CLI não reconhece o marcador novo.
+
 ## [0.3.0] - 2026-11-24
 
 ### Changed

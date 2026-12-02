@@ -1,7 +1,7 @@
 // Regras puras do mod hypermemory-escopo, sem API do Claude Code: o bun test do repositório as testa
 // contra o validador (test/mod-contract.test.ts), para as duas noções de "pessoal" não divergirem.
 
-const SCOPE_LINE: RegExp = /^<!--\s*hypermemory-scope:\s*(personal|project|shared)\s*-->$/;
+const SCOPE_LINE: RegExp = /^<!--\s*(?:thinkback|hypermemory)-scope:\s*(personal|project|shared)\s*-->$/;
 const FRONTMATTER: RegExp = /^﻿?---[ \t]*\r?\n([\s\S]*?)(?<=\n)---[ \t]*(?:\r?\n|$)/;
 // No texto de um comando o frontmatter vem com \n escapado (printf, echo -e), sem início de linha.
 const PERSONAL_IN_COMMAND: RegExp = /(type:\s*["']?user|kind:\s*["']?profile|personal:\s*true)\b/;
