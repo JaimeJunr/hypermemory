@@ -157,10 +157,10 @@ class FakeInitIO implements InitIO {
 test("init expands a home-relative destination and rejects invalid scope markers without writing", (): void => {
   for (const marker of ["<!-- thinkback-scope: invalid -->", "<!-- thinkback-scope: shared"]) {
     const io: FakeInitIO = new FakeInitIO(new FakeInitDestination(markedIndex(marker)));
-    const result: ReturnType<typeof runInit> = runInit(["~/.claude/hypermemory", "--scope", "personal", "--apply"], io);
+    const result: ReturnType<typeof runInit> = runInit(["~/.claude/thinkback", "--scope", "personal", "--apply"], io);
     expect(result.exitCode).toBe(1);
     expect(result.output.join()).toMatch(/MEMORY.md:2: scope: received .*expected one of personal\|project\|shared/);
-    expect(io.opened).toEqual(["/home/test/.claude/hypermemory"]);
+    expect(io.opened).toEqual(["/home/test/.claude/thinkback"]);
     expect(io.destination.writes).toEqual([]);
   }
 });

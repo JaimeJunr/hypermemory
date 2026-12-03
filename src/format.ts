@@ -1,6 +1,6 @@
 import { type Issue, receivedIssue } from "./issue";
 
-// O prefixo antigo (hypermemory-) continua lido: há memórias já gravadas com ele; só o novo é escrito.
+// O prefixo antigo (hypermemory-) continua lido de propósito: memórias já gravadas (inclusive repositórios de contexto compartilhados da IVT, com scope shared) o usam, e perder a leitura desligaria a trava de escopo; só o novo é escrito.
 export const CURRENT_FORMAT: number = 1;
 export const MEMORY_INDEX: string = "MEMORY.md";
 const FORMAT_MARKER: RegExp = /^<!-- (?:thinkback|hypermemory)-format: (\d+) -->$/;

@@ -29,7 +29,7 @@ function projectSlug(cwd) {
 
 /** Mesmo caminho que o mod grava (session-flow.ts, summaryFile). @param {string} home @param {string} cwd @param {string} sessionId */
 export function summaryPath(home, cwd, sessionId) {
-  return `${home}/.claude/hypermemory/sessoes/${projectSlug(cwd)}/.resumo-${sessionId}.md`;
+  return `${home}/.claude/thinkback/sessoes/${projectSlug(cwd)}/.resumo-${sessionId}.md`;
 }
 
 /** @param {string} path @returns {string | undefined} */

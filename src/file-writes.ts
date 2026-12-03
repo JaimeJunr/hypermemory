@@ -45,7 +45,7 @@ export function verifyChange(path: string, change: FileChange): Stats | undefine
 }
 
 export function stageAndWrite(path: string, change: FileChange, stat: Stats | undefined): void {
-  const temporary: string = join(dirname(path), `.hypermemory-${randomUUID()}.tmp`);
+  const temporary: string = join(dirname(path), `.thinkback-${randomUUID()}.tmp`);
   const fd: number = openSync(temporary, "wx", stat === undefined ? undefined : stat.mode & 0o777);
   try {
     try {
@@ -62,7 +62,7 @@ export function stageAndWrite(path: string, change: FileChange, stat: Stats | un
 }
 
 export function withWriteLock<T>(directory: string, work: () => T): T {
-  const lock: string = `${directory}.hypermemory-write.lock`;
+  const lock: string = `${directory}.thinkback-write.lock`;
   try {
     mkdirSync(lock, { mode: 0o700 });
   } catch (error: unknown) {

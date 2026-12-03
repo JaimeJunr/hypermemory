@@ -4,13 +4,13 @@ const PERSONAL =
   "---\nname: gosto-bun\ndescription: prefere Bun\nmetadata:\n  type: user\n  kind: profile\n---\nPrefere Bun.\n";
 const PROJECT =
   "---\nname: deploy\ndescription: deploy\nmetadata:\n  type: project\n  kind: decision\n---\nDeploy às 14h.\n";
-const index = (scope: string): string => `<!-- hypermemory-format: 1 -->\n<!-- hypermemory-scope: ${scope} -->\n`;
+const index = (scope: string): string => `<!-- thinkback-format: 1 -->\n<!-- thinkback-scope: ${scope} -->\n`;
 
 test("memória pessoal numa pasta shared é barrada", async ($, on) => {
   on("fs.read", () => ({ value: index("shared") }));
   on("tool.call", () => ({ result: {} }));
   const result = await $.tool.call({ tool: "Write", file_path: "/repo/memory/gosto-bun.md", content: PERSONAL });
-  expect(result.deny).toMatch(/hypermemory\//);
+  expect(result.deny).toMatch(/thinkback\//);
 });
 
 test("memória pessoal numa pasta de projeto passa", async ($, on) => {
@@ -36,7 +36,7 @@ test("edição que torna a memória pessoal numa pasta shared é barrada", async
     old_string: "  type: project",
     new_string: "  type: user",
   });
-  expect(result.deny).toMatch(/hypermemory\//);
+  expect(result.deny).toMatch(/thinkback\//);
 });
 
 test("pasta sem MEMORY.md não barra nada", async ($, on) => {
@@ -61,7 +61,7 @@ test("memória pessoal numa subpasta de uma memória shared é barrada", async (
   on("fs.read", disk({ "/repo/memory/MEMORY.md": index("shared") }));
   on("tool.call", () => ({ result: {} }));
   const result = await $.tool.call({ tool: "Write", file_path: "/repo/memory/archive/gosto.md", content: PERSONAL });
-  expect(result.deny).toMatch(/hypermemory\//);
+  expect(result.deny).toMatch(/thinkback\//);
 });
 
 test("Bash que redireciona memória pessoal para uma pasta shared é barrado", async ($, on) => {
@@ -70,7 +70,7 @@ test("Bash que redireciona memória pessoal para uma pasta shared é barrado", a
   on("tool.call", () => ({ result: {} }));
   const command = "printf -- '---\\nname: g\\nmetadata:\\n  type: user\\n---\\n' > memory/gosto.md";
   const result = await $.tool.call({ tool: "Bash", command });
-  expect(result.deny).toMatch(/hypermemory\//);
+  expect(result.deny).toMatch(/thinkback\//);
 });
 
 test("Bash que copia arquivo pessoal para uma pasta shared é barrado", async ($, on) => {
@@ -78,7 +78,7 @@ test("Bash que copia arquivo pessoal para uma pasta shared é barrado", async ($
   on("session.cwd", () => ({ value: "/repo" }));
   on("tool.call", () => ({ result: {} }));
   const result = await $.tool.call({ tool: "Bash", command: "cp /tmp/gosto.md /repo/memory/" });
-  expect(result.deny).toMatch(/hypermemory\//);
+  expect(result.deny).toMatch(/thinkback\//);
 });
 
 test("Bash com fato de projeto ou sem gravar em .md passa", async ($, on) => {
@@ -104,7 +104,7 @@ test("Bash que grava por variável definida no próprio comando é barrado", asy
     `export D="/repo/memory" && printf 'kind: profile\\n' | tee -a \${D}/g.md`,
   ]) {
     const result = await $.tool.call({ tool: "Bash", command });
-    expect(result.deny).toMatch(/hypermemory\//);
+    expect(result.deny).toMatch(/thinkback\//);
   }
 });
 

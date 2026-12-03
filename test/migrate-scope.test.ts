@@ -12,7 +12,7 @@ import {
 
 const WIKI_ARGS: readonly string[] = ["ai-memory", "--from", "/wiki", "--project", "Team", "/dest"];
 const OPT_ARGS: readonly string[] = ["optmem", "--from", "/opt", "/dest"];
-const PERSONAL_ARGS: readonly string[] = ["--personal-dest", "~/.claude/hypermemory"];
+const PERSONAL_ARGS: readonly string[] = ["--personal-dest", "~/.claude/thinkback"];
 
 class FakeScopedMigrationIO extends FakeMigrationIO {
   readonly personal: FakeMigrationDestination = new FakeMigrationDestination();
@@ -59,7 +59,7 @@ test("split migration previews paths, writes two separate indexes, validates bot
   const dry: ReturnType<typeof runMigration> = runMigration(args, io);
   expect(dry.exitCode).toBe(0);
   expect(dry.output).toContain("Create file: /dest/choice.md");
-  expect(dry.output).toContain("Create file: /home/test/.claude/hypermemory/habit.md");
+  expect(dry.output).toContain("Create file: /home/test/.claude/thinkback/habit.md");
   expect([io.target.writes.length, io.personal.writes.length]).toEqual([0, 0]);
   const applied: ReturnType<typeof runMigration> = runMigration([...args, "--apply"], io);
   expect(applied.exitCode).toBe(0);

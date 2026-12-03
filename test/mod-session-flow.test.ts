@@ -4,7 +4,7 @@ import { HAIKU_SUMMARY, parseHandoff, type TranscriptMessage } from "../mod/hook
 import { summaryPath } from "../mod/hooks/inject-context.mjs";
 import { loadPrevious, prepareSummary, type SessionIo, writeCheckpoint } from "../mod/hooks/session-flow";
 
-const DIR = "/home/u/.claude/hypermemory/sessoes/-repo";
+const DIR = "/home/u/.claude/thinkback/sessoes/-repo";
 
 class FakeSessionIo implements SessionIo {
   readonly files: Map<string, string>;

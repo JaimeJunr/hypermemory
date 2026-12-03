@@ -45,7 +45,7 @@ test("o primeiro prompt recebe o resumo preparado pelo mod, e só ele", (): void
   const { home, done } = disk();
   try {
     const path: string = seed(home, "## Resumo da sessão anterior\n\nOnde parou: notas.txt");
-    expect(path).toBe(`${home}/.claude/hypermemory/sessoes/-repo-x/.resumo-${SESSION}.md`);
+    expect(path).toBe(`${home}/.claude/thinkback/sessoes/-repo-x/.resumo-${SESSION}.md`);
     expect(prompt(home)).toContain("notas.txt");
     expect(prompt(home)).toBeUndefined();
     expect(readFileSync(path, "utf8")).toContain("notas.txt");
@@ -102,7 +102,7 @@ test("pasta de projeto com caminho longo fica dentro do limite de 255 bytes e ig
   const slug: string = projectSlug(long);
   expect(Buffer.byteLength(slug)).toBeLessThanOrEqual(255);
   expect(projectSlug(`${long}x`)).not.toBe(slug);
-  expect(summaryPath("/h", long, SESSION)).toBe(`/h/.claude/hypermemory/sessoes/${slug}/.resumo-${SESSION}.md`);
+  expect(summaryPath("/h", long, SESSION)).toBe(`/h/.claude/thinkback/sessoes/${slug}/.resumo-${SESSION}.md`);
   expect(projectSlug("/mnt/xs1000/me/my.repo")).toBe("-mnt-xs1000-me-my-repo");
 });
 
