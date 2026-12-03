@@ -7,6 +7,10 @@ e o projeto adota o [Versionamento Semântico 2.0.0](https://semver.org/lang/pt-
 
 ## [Unreleased]
 
+### Changed
+
+- A retomada (`--resume`) não reentrega mais o resumo da sessão anterior quando a sessão já o recebeu: o transcript antigo volta com o resumo dentro e a segunda entrega só o duplicava (medido em 2026-12-03 com `claude -p`: `hook.session_start source=resume` seguido de `hook.prompt delivered=true`). `startup`, `clear` e `compact` seguem entregando, e a retomada de sessão que fechou antes de receber o resumo também. O hook de comando decide no `SessionStart`, que roda antes do `session.start` do mod, e guarda a decisão em `.retomada-<sessão>` até o primeiro prompt; o evento `hook.prompt` ganha `outcome` (`delivered`, `already`, `resume_skipped`, `none`).
+
 ### Added
 
 - Registro de eventos dos hooks, para medir se o mod funciona: uma linha JSON por evento em `~/.claude/thinkback/eventos/` (`mod-<sessão>.jsonl`, gravado pelo mod, e `hook-<sessão>.jsonl`, gravado pelo hook de comando). Eventos: `session.start` e `hook.session_start` (com a origem startup, resume, clear ou compact), `handoffs.picked`, `haiku.summary` e `haiku.capture` (ok, rule ou failed), `summary.prepared`, `hook.prompt` (resumo entregue ou não) e `checkpoint.written`. Só entram números, booleanos e palavras curtas de uma lista fixa: nunca texto de conversa nem segredo. O formato leva `v: 1`; o leitor ignora linha quebrada e versão que não conhece. Falha ao registrar nunca trava a sessão.

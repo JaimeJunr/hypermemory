@@ -37,4 +37,16 @@ export const MUTANTS: readonly Mutant[] = [
     '"updated" : "created"',
     "flow: checkpoint criado e atualizado trocados",
   ),
+  m(
+    "mod/hooks/inject-context.mjs",
+    'source === "resume" && alreadyDelivered',
+    "alreadyDelivered",
+    "inject: clear e compact também pulam o resumo",
+  ),
+  m(
+    "mod/hooks/inject-context.mjs",
+    'source === "resume" && alreadyDelivered',
+    'source === "resume"',
+    "inject: resume pula resumo que nunca foi entregue",
+  ),
 ];

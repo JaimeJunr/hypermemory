@@ -42,6 +42,7 @@ check "c) chamada ao Haiku registrada (ok ou regra)" test "$(count '"event":"hai
 check "d) candidatos no resumo" grep -q "Candidatos a memória" "$SESSOES/.resumo-$B.md"
 
 claude_p b2 --resume "$B" "Mais uma pergunta: responda ok."
+check "f) retomada não reentrega o resumo" test "$(count '"delivered":true')" -eq 1
 echo "f) retomada: hook.session_start por origem e session.start do mod na sessão B:"
 events | grep -h "\"session\":\"$B\"" | grep -E 'session_start|"event":"session.start"|hook.prompt' | cut -c1-160
 

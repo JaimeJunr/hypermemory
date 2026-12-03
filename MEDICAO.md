@@ -37,3 +37,7 @@ Evidência (medida em 2026-12-03, só leitura em `~/.claude/thinkback/sessoes/-m
 Os três horários (13:32, 13:35, 13:45) **não** podem ser verificados: não havia registro de eventos. O que dá para dizer é o mecanismo. A partir deste PR a pergunta se responde com `eventos/`: `hook.session_start` com `source` (`startup`, `resume`, `clear`, `compact`) mostra a abertura; um `session.start` do mod sem `hook.session_start` perto é recarga do mod; `hook.prompt` com `delivered: true` conta as entregas.
 
 Ponto de atenção (não corrigido aqui, por não ser o pedido): na origem `resume` o transcript já contém o resumo entregue antes, então reentregar duplica o texto no contexto. Na `clear` e na `compact` o resumo se perdeu e a reentrega faz sentido. Decidir isso com dados dos eventos é o próximo passo.
+
+## Correção da reentrega na retomada (medida em 2026-12-03)
+
+O hook de comando agora pula o resumo na origem `resume` quando a sessão já o recebeu (`.retomada-<sessão>`, decidido no `SessionStart`, que roda antes do `session.start` do mod). Mesma medição ao vivo depois da correção: `PASSOU: f) retomada não reentrega o resumo`, `resumos entregues: 1` (eram 2), e o `hook.prompt` da retomada registra `outcome=resume_skipped`.

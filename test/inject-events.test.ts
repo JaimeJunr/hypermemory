@@ -64,3 +64,20 @@ test("falha ao gravar o evento não trava a sessão nem muda a resposta", (): vo
     expect(JSON.parse(out).hookSpecificOutput.additionalContext).toContain("## Memória (Thinkback)");
   });
 });
+
+test("a retomada que não reentrega o resumo registra o motivo", (): void => {
+  withHome((home: string): void => {
+    const path: string = summaryPath(home, CWD, SESSION);
+    mkdirSync(join(path, ".."), { recursive: true });
+    writeFileSync(path, "## Resumo\n\nonde parou");
+    answer(input("UserPromptSubmit"), home);
+    answer(input("SessionStart", { source: "resume" }), home);
+    writeFileSync(path, "## Resumo\n\nonde parou"); // o mod reescreve o resumo no session.start
+    answer(input("UserPromptSubmit"), home);
+    const prompts = events(home).filter((event) => event.event === "hook.prompt");
+    expect(prompts.map((event) => [event.delivered, event.outcome])).toEqual([
+      [true, "delivered"],
+      [false, "resume_skipped"],
+    ]);
+  });
+});
