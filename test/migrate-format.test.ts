@@ -29,7 +29,7 @@ test("both importers refuse to write to legacy destinations with either a missin
       const io: FakeMigrationIO = migrationIO(files);
       const result: ReturnType<typeof runMigration> = runMigration([...args, "--apply"], io);
       expect(result.exitCode).toBe(1);
-      expect(result.output.join()).toContain("expected thinkback-format 1; run hypermemory upgrade /dest");
+      expect(result.output.join()).toContain("expected thinkback-format 1; run thinkback upgrade /dest");
       expect(io.target.writes).toEqual([]);
       expect(io.target.files).toEqual({ "MEMORY.md": index });
     }
@@ -42,7 +42,7 @@ test("both importers refuse future destinations and preserve their contents", ()
     const io: FakeMigrationIO = migrationIO(files);
     const result: ReturnType<typeof runMigration> = runMigration([...args, "--apply"], io);
     expect(result.exitCode).toBe(1);
-    expect(result.output.join()).toContain("received 2, expected at most 1; update Hypermemory");
+    expect(result.output.join()).toContain("received 2, expected at most 1; update Thinkback");
     expect(io.target.writes).toEqual([]);
   }
 });

@@ -1,5 +1,5 @@
 {
-  "name": "hypermemory-escopo",
+  "name": "thinkback-escopo",
   "version": "0.3.0",
-  "description": "Entrega as regras do Hypermemory e o resumo da sessão anterior sem CLAUDE.md; barra memória pessoal numa memória compartilhada (hypermemory-scope: shared)."
+  "description": "Entrega as regras do Thinkback e o resumo da sessão anterior sem CLAUDE.md; barra memória pessoal numa memória compartilhada (thinkback-scope: shared)."
 }

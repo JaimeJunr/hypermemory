@@ -1,6 +1,6 @@
-# Padrão Hypermemory
+# Padrão Thinkback
 
-A base é a memória nativa do Claude Code (auto memory). O Claude Code já é treinado para escrever nela: um arquivo por fato, com frontmatter, e uma linha de ponteiro no `MEMORY.md`. O Hypermemory não troca esse formato; ele acrescenta regras por cima, sem quebrar nada que o harness espera.
+A base é a memória nativa do Claude Code (auto memory). O Claude Code já é treinado para escrever nela: um arquivo por fato, com frontmatter, e uma linha de ponteiro no `MEMORY.md`. O Thinkback não troca esse formato; ele acrescenta regras por cima, sem quebrar nada que o harness espera.
 
 - **Do Claude Code** (a base): pasta plana, `MEMORY.md` como índice carregado no começo da sessão, arquivos de tópico lidos sob demanda, os quatro tipos `user`, `feedback`, `project`, `reference`.
 - **Do OptMem** (Victor Taelin): um diário só de acréscimo, uma linha por memória, nunca editado; resumo derivado que se refaz a partir do diário; orçamento fixo de leitura; subagente não escreve memória.
@@ -18,7 +18,7 @@ Alternativa: `autoMemoryDirectory` no `settings.json` (caminho absoluto ou come�
 
 ## Escopo: pessoal, projeto e compartilhado
 
-A segunda linha de `MEMORY.md`, logo após o marcador do formato, pode declarar o escopo no comentário `<!-- hypermemory-scope: personal|project|shared -->`. Escolha um dos três valores. Sem o marcador, o escopo é `project`.
+A segunda linha de `MEMORY.md`, logo após o marcador do formato, pode declarar o escopo no comentário `<!-- thinkback-scope: personal|project|shared -->`. Escolha um dos três valores. Sem o marcador, o escopo é `project`.
 
 - **Pessoal (`personal`)** fica em `~/.claude/hypermemory`. Inclua `@~/.claude/hypermemory/MEMORY.md` em `~/.claude/CLAUDE.md` para carregá-la em toda sessão.
 - **Projeto (`project`)** é a memória nativa de um repositório nesta máquina.
@@ -30,11 +30,11 @@ Gosto, hábito e regra pessoal vão sempre para a memória pessoal. Isso inclui 
 
 O projeto segue [SemVer 2.0.0](https://semver.org/lang/pt-BR/spec/v2.0.0.html) e [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/).
 
-- O formato da memória é um inteiro na primeira linha de `MEMORY.md`, no comentário `<!-- hypermemory-format: <N> -->`. O formato atual é 1 e pastas sem o marcador são do formato 0.
-- Uma mudança que invalida memórias existentes ou muda seu significado incrementa o formato em um e inclui a migração `NNNN` na mesma versão. Registre-a no `CHANGELOG.md`, em `### Changed`, com o prefixo **Quebra:** e o comando exato `hypermemory upgrade <pasta> --apply`. Incremente a versão MAJOR. Durante o desenvolvimento inicial 0.x, o projeto incrementa a versão MINOR.
+- O formato da memória é um inteiro na primeira linha de `MEMORY.md`, no comentário `<!-- thinkback-format: <N> -->`. O formato atual é 1 e pastas sem o marcador são do formato 0.
+- Uma mudança que invalida memórias existentes ou muda seu significado incrementa o formato em um e inclui a migração `NNNN` na mesma versão. Registre-a no `CHANGELOG.md`, em `### Changed`, com o prefixo **Quebra:** e o comando exato `thinkback upgrade <pasta> --apply`. Incremente a versão MAJOR. Durante o desenvolvimento inicial 0.x, o projeto incrementa a versão MINOR.
 - Uma versão que só acrescenta campos opcionais mantém o formato. O agente nunca edita o marcador à mão.
 
-Rode `hypermemory upgrade <pasta>` para ver o plano e `hypermemory upgrade <pasta> --apply` para executar. Antes de gravar, o comando copia a pasta inteira para `<pasta>.backup-format-<formato-anterior>-<YYYYMMDDTHHMMSS>`, ao lado da pasta original, com horário UTC. Se a pasta for um link simbólico, o backup fica ao lado do destino do link.
+Rode `thinkback upgrade <pasta>` para ver o plano e `thinkback upgrade <pasta> --apply` para executar. Antes de gravar, o comando copia a pasta inteira para `<pasta>.backup-format-<formato-anterior>-<YYYYMMDDTHHMMSS>`, ao lado da pasta original, com horário UTC. Se a pasta for um link simbólico, o backup fica ao lado do destino do link.
 
 ## Arquivos (todos na mesma pasta, sem subpastas)
 
@@ -58,9 +58,9 @@ name: slug-em-kebab-case
 description: uma linha; é por ela que o agente decide se abre
 metadata:
   type: feedback          # nativo: user | feedback | project | reference
-  kind: rule              # Hypermemory, opcional
-  origin: LOG.md#L12-L14  # Hypermemory, opcional
-  status: superseded      # Hypermemory, opcional
+  kind: rule              # Thinkback, opcional
+  origin: LOG.md#L12-L14  # Thinkback, opcional
+  status: superseded      # Thinkback, opcional
   superseded_by: outro-slug
   pinned: true
 ---
@@ -88,8 +88,8 @@ Regras do corpo, iguais às que o Claude Code já segue, mais duas:
 - Um arquivo, um fato. Antes de criar, procurar um que já cubra o assunto e atualizar esse.
 - `feedback` e `project` levam **Why:** e **How to apply:**.
 - Data relativa vira absoluta ("quinta" vira "2026-11-19").
-- Hypermemory: medição leva data no texto, "medido em AAAA-MM-DD"; fato re-conferido ganha "conferido em AAAA-MM-DD".
-- Hypermemory: o que o código, o git ou o `CLAUDE.md` já registram não vira memória.
+- Thinkback: medição leva data no texto, "medido em AAAA-MM-DD"; fato re-conferido ganha "conferido em AAAA-MM-DD".
+- Thinkback: o que o código, o git ou o `CLAUDE.md` já registram não vira memória.
 
 ## Índice (`MEMORY.md`)
 
@@ -99,7 +99,7 @@ Após o marcador do formato e o de escopo, se presente, use uma linha por memór
 - [Título](slug.md) — gancho de uma linha
 ```
 
-O Claude Code corta o que passa de 200 linhas ou 25 KB sem avisar. O orçamento do Hypermemory é **150 linhas**, para sobrar folga. Passou disso: agrupar por domínio em `index-<dominio>.md` (modelo em [modelos/indice-dominio.md](modelos/indice-dominio.md)), e o `MEMORY.md` passa a ter uma linha por domínio.
+O Claude Code corta o que passa de 200 linhas ou 25 KB sem avisar. O orçamento do Thinkback é **150 linhas**, para sobrar folga. Passou disso: agrupar por domínio em `index-<dominio>.md` (modelo em [modelos/indice-dominio.md](modelos/indice-dominio.md)), e o `MEMORY.md` passa a ter uma linha por domínio.
 
 ## Diário (`LOG.md`)
 
@@ -115,14 +115,14 @@ Fato durável vai direto para arquivo próprio, como o Claude Code já faz; não
 
 ## Ciclo
 
-1. **Começo**: o Claude Code já carrega o `MEMORY.md`. Hypermemory acrescenta: ler handoff com `status: open` e marcar como pego; ler as últimas 30 linhas do `LOG.md`.
+1. **Começo**: o Claude Code já carrega o `MEMORY.md`. Thinkback acrescenta: ler handoff com `status: open` e marcar como pego; ler as últimas 30 linhas do `LOG.md`.
 2. **Durante**: fato durável vira arquivo e linha no índice (nativo); evento ou nota rápida vira linha no diário.
 3. **Fim de tarefa**: linhas do diário que se mostraram duráveis viram arquivo, com `origin`.
 4. **Fim de sessão com trabalho aberto**: escrever o handoff ([modelo](modelos/handoff.md)).
 
 ## Envelhecimento
 
-Memória que ninguém re-confere apodrece. `hypermemory aging <pasta>` lista as sem toque há mais de 180 dias (ajustável com `--days`). Quem decide é a pessoa: re-conferir (e escrever "conferido em AAAA-MM-DD"), substituir ou fixar com `pinned: true`. O comando nunca apaga nem edita.
+Memória que ninguém re-confere apodrece. `thinkback aging <pasta>` lista as sem toque há mais de 180 dias (ajustável com `--days`). Quem decide é a pessoa: re-conferir (e escrever "conferido em AAAA-MM-DD"), substituir ou fixar com `pinned: true`. O comando nunca apaga nem edita.
 
 ## Substituir, nunca apagar
 

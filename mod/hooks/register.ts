@@ -37,7 +37,7 @@ async function isShared(read: ReadText, filePath: string): Promise<boolean> {
 }
 
 function denial(plugin: string, filePath: string): string {
-  return `${plugin}: ${filePath} fica numa memória compartilhada (hypermemory-scope: shared). Memória pessoal (type user, kind profile, personal: true) vai para ${PERSONAL_DIR}, no mesmo formato.`;
+  return `${plugin}: ${filePath} fica numa memória compartilhada (thinkback-scope: shared). Memória pessoal (type user, kind profile, personal: true) vai para ${PERSONAL_DIR}, no mesmo formato.`;
 }
 
 // Julga o arquivo como ficaria depois do Edit; sem ler o arquivo, cai na checagem solta do trecho novo.

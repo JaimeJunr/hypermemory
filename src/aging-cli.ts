@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { type AgingInput, findStale, type StaleMemory } from "./aging";
 
 const DEFAULT_DAYS: number = 180;
-const USAGE: string = "usage: hypermemory aging <memory-dir> [--days N]";
+const USAGE: string = "usage: thinkback aging <memory-dir> [--days N]";
 
 interface AgingResult {
   readonly exitCode: 0 | 1;

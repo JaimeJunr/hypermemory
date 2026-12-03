@@ -1,5 +1,5 @@
 {
-  "name": "hypermemory",
+  "name": "thinkback",
   "owner": { "name": "JaimeJunr" },
-  "plugins": [{ "name": "hypermemory-escopo", "source": "./mod" }]
+  "plugins": [{ "name": "thinkback-escopo", "source": "./mod" }]
 }

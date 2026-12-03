@@ -57,7 +57,7 @@ function parseOptions(args: readonly string[], home: string): InitOptions {
     flag !== "--scope" ||
     !isMemoryScope(scope)
   ) {
-    const usage: string = `hypermemory init <dir> --scope <${SCOPE_VALUES}> [--apply]`;
+    const usage: string = `thinkback init <dir> --scope <${SCOPE_VALUES}> [--apply]`;
     throw new Error(formatIssue(receivedIssue("init", "arguments", args, usage)));
   }
   return { directory: expandHome(directory, home), scope, apply: mode === "--apply" };

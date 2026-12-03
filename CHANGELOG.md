@@ -9,6 +9,10 @@ e o projeto adota o [Versionamento Semântico 2.0.0](https://semver.org/lang/pt-
 
 ### Changed
 
+- Segundo passo da troca de nome para Thinkback: o CLI passa a ser `bin/thinkback` (`thinkback check | migrate | upgrade | init | aging`), o pacote vira `thinkback`, o plugin vira `thinkback-escopo` e o marketplace vira `thinkback`. README, PADRAO, BLOCO-AGENTE e as regras entregues pelo mod falam em Thinkback. `bin/hypermemory` continua existindo como atalho que repassa ao `thinkback`, para o link `~/.local/bin/hypermemory` de quem instalou antes não quebrar. **Quebra de instalação:** quem tem `hypermemory-escopo@hypermemory` ativo precisa trocar para `thinkback-escopo@thinkback`; o marketplace antigo deixa de listar o plugin quando for atualizado. Quem usa o CLI precisa ligar `bin/thinkback` no PATH (`ln -s <repo>/bin/thinkback ~/.local/bin/thinkback`), porque as mensagens do CLI agora mandam rodar `thinkback upgrade`. A pasta `~/.claude/hypermemory`, o repositório `JaimeJunr/hypermemory` e o nome do arquivo de trava `.hypermemory-write.lock` ficam como estão por enquanto.
+
+### Changed
+
 - Primeiro passo da troca de nome para Thinkback: os marcadores que o código escreve na memória passam a ser `<!-- thinkback-format: N -->` e `<!-- thinkback-scope: ... -->`, e a marca de resumo entregue passa a ser `<!-- thinkback: entregue -->`. A leitura aceita os dois prefixos (`thinkback-` e `hypermemory-`), então memória e resumo já gravados continuam valendo sem migração. O CLI, o plugin `hypermemory-escopo` e a pasta `~/.claude/hypermemory` mantêm o nome por enquanto. Versão antiga do plugin ou do CLI não reconhece o marcador novo.
 
 ## [0.3.0] - 2026-11-24

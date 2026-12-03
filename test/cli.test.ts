@@ -17,7 +17,7 @@ function openFixture(directory: string): MemorySources {
 }
 
 test("CLI opens a real memory directory from disk", (): void => {
-  const directory = mkdtempSync(join(tmpdir(), "hypermemory-cli-"));
+  const directory = mkdtempSync(join(tmpdir(), "thinkback-cli-"));
   try {
     writeFileSync(join(directory, "MEMORY.md"), markedIndex("[Fact](fact.md)\n"));
     writeFileSync(join(directory, "fact.md"), memory("fact"));

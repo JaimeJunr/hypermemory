@@ -54,7 +54,7 @@ function optSource(parent: string): string {
 }
 
 test("disk migration dry run leaves a nested destination absent, and apply writes the exact skeleton", (): void => {
-  using temporary = mkdtempDisposableSync(join(tmpdir(), "hypermemory-disk-test-"));
+  using temporary = mkdtempDisposableSync(join(tmpdir(), "thinkback-disk-test-"));
   const parent: string = temporary.path;
   const source: string = optSource(parent);
   const dest: string = join(parent, "nested", "dest");
@@ -78,7 +78,7 @@ test("disk migration dry run leaves a nested destination absent, and apply write
 });
 
 test("existing legacy directories require upgrade even if they are empty or lack an index", (): void => {
-  using temporary = mkdtempDisposableSync(join(tmpdir(), "hypermemory-disk-test-"));
+  using temporary = mkdtempDisposableSync(join(tmpdir(), "thinkback-disk-test-"));
   const source: string = optSource(temporary.path);
   const dest: string = join(temporary.path, "dest");
   mkdirSync(dest);
@@ -86,13 +86,13 @@ test("existing legacy directories require upgrade even if they are empty or lack
     for (const file of initial) writeFileSync(join(dest, file), "");
     const result: Invocation = invoke(["optmem", "--from", source, dest, "--apply"]);
     expect(result.exitCode).toBe(1);
-    expect(result.output).toContain(`run hypermemory upgrade ${dest}`);
+    expect(result.output).toContain(`run thinkback upgrade ${dest}`);
     expect(readdirSync(dest)).toEqual(initial);
   }
 });
 
 test("disk migration appends to the existing log without replacing its inode", (): void => {
-  using temporary = mkdtempDisposableSync(join(tmpdir(), "hypermemory-disk-test-"));
+  using temporary = mkdtempDisposableSync(join(tmpdir(), "thinkback-disk-test-"));
   const source = optSource(temporary.path);
   const dest = join(temporary.path, "dest");
   const log = join(dest, "LOG.md");
@@ -107,7 +107,7 @@ test("disk migration appends to the existing log without replacing its inode", (
 });
 
 test("disk migration rejects direct and aliased destinations under the source before creating files", (): void => {
-  using temporary = mkdtempDisposableSync(join(tmpdir(), "hypermemory-disk-test-"));
+  using temporary = mkdtempDisposableSync(join(tmpdir(), "thinkback-disk-test-"));
   const parent: string = temporary.path;
   const source: string = optSource(parent);
   const alias: string = join(parent, "alias");
@@ -121,7 +121,7 @@ test("disk migration rejects direct and aliased destinations under the source be
 });
 
 test("disk migration refuses to append through symlinked and hard-linked logs", (): void => {
-  using temporary = mkdtempDisposableSync(join(tmpdir(), "hypermemory-disk-test-"));
+  using temporary = mkdtempDisposableSync(join(tmpdir(), "thinkback-disk-test-"));
   const parent: string = temporary.path;
   const source: string = optSource(parent);
   const original: string = join(source, "historical.md");
@@ -143,7 +143,7 @@ test("disk migration refuses to append through symlinked and hard-linked logs", 
 });
 
 test("the package script invokes the CLI in dry-run and apply modes", (): void => {
-  using temporary = mkdtempDisposableSync(join(tmpdir(), "hypermemory-disk-test-"));
+  using temporary = mkdtempDisposableSync(join(tmpdir(), "thinkback-disk-test-"));
   const parent: string = temporary.path;
   const source: string = optSource(parent);
   const args: string[] = ["optmem", "--from", source, join(parent, "dest")];
@@ -165,7 +165,7 @@ function writeFixtures(files: Readonly<Record<string, string>>): void {
 }
 
 test("disk migration refuses to replace a hard-linked MEMORY.md and leaves other planned files absent", (): void => {
-  using temporary = mkdtempDisposableSync(join(tmpdir(), "hypermemory-disk-test-"));
+  using temporary = mkdtempDisposableSync(join(tmpdir(), "thinkback-disk-test-"));
   const wiki: string = join(temporary.path, "wiki");
   const project: string = join(wiki, "workspace/project");
   const source: string = join(project, "index.md");
@@ -181,7 +181,7 @@ test("disk migration refuses to replace a hard-linked MEMORY.md and leaves other
 });
 
 test("disk migration errors identify files received in place of source and destination directories", (): void => {
-  using temporary = mkdtempDisposableSync(join(tmpdir(), "hypermemory-disk-test-"));
+  using temporary = mkdtempDisposableSync(join(tmpdir(), "thinkback-disk-test-"));
   const source: string = optSource(temporary.path);
   const file: string = join(source, "LOG.txt");
   const missing: string = join(temporary.path, "dest");
@@ -196,7 +196,7 @@ test("disk migration errors identify files received in place of source and desti
 });
 
 test("real ai-memory applies overflow indexes and leaves all 151 pages and indexes unchanged on repeat", (): void => {
-  using temporary = mkdtempDisposableSync(join(tmpdir(), "hypermemory-disk-test-"));
+  using temporary = mkdtempDisposableSync(join(tmpdir(), "thinkback-disk-test-"));
   const wiki: string = join(temporary.path, "wiki");
   const project: string = join(wiki, "workspace/project");
   const dest: string = join(temporary.path, "dest");

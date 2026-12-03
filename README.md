@@ -1,4 +1,4 @@
-# Hypermemory
+# Thinkback
 
 Padrão de memória de agente do Jaime, construído em cima da memória nativa do Claude Code (auto memory). O formato continua o que o Claude Code já é treinado para escrever; por cima entram o diário só de acréscimo do [OptMem](https://github.com/VictorTaelin/OptMem) e os tipos, o "substituir em vez de apagar" e o handoff do [ai-memory](https://github.com/akitaonrails/ai-memory).
 
@@ -17,25 +17,25 @@ memory/            o esqueleto para copiar (plano, como o nativo)
 
 ## Como usar num projeto
 
-1. Crie `memory/` na raiz do projeto com `hypermemory init memory --scope shared --apply` se ela for versionada e lida por outras pessoas. Use `--scope project` para uma memória local.
+1. Crie `memory/` na raiz do projeto com `thinkback init memory --scope shared --apply` se ela for versionada e lida por outras pessoas. Use `--scope project` para uma memória local.
 2. Ligue a pasta nativa a ela: `ln -s <projeto>/memory ~/.claude/projects/<projeto>/memory` (a pasta nativa precisa não existir ou estar vazia).
-3. Instale o mod `hypermemory-escopo` (seção abaixo): ele entrega as regras ao agente e o resumo da sessão anterior, sem colar nada no `CLAUDE.md`.
+3. Instale o mod `thinkback-escopo` (seção abaixo): ele entrega as regras ao agente e o resumo da sessão anterior, sem colar nada no `CLAUDE.md`.
 
-Use `hypermemory init ~/.claude/hypermemory --scope personal --apply` para criar sua memória pessoal. Sem `--apply`, o comando mostra a alteração prevista. Em um índice do formato atual sem marcador de escopo, `--apply` insere o marcador na linha 2.
+Use `thinkback init ~/.claude/hypermemory --scope personal --apply` para criar sua memória pessoal. Sem `--apply`, o comando mostra a alteração prevista. Em um índice do formato atual sem marcador de escopo, `--apply` insere o marcador na linha 2.
 
-## Mod `hypermemory-escopo`
+## Mod `thinkback-escopo`
 
 Instalado, o mod (em `mod/`) faz quatro coisas, sem nada no `CLAUDE.md`:
 
-- **Regras:** um hook de comando (`hooks/inject-context.mjs`, roda com o `node`) entrega ao agente, na abertura de cada sessão, as regras do Hypermemory (`hooks/agent-rules.md`: as de `BLOCO-AGENTE.md`, sem as de handoff). É hook de comando, e não `prompt.compose`, porque o `cc-plugin-sec-default` das organizações pula os hooks de mod que mexem no contexto (medido em 2026-11-20).
+- **Regras:** um hook de comando (`hooks/inject-context.mjs`, roda com o `node`) entrega ao agente, na abertura de cada sessão, as regras do Thinkback (`hooks/agent-rules.md`: as de `BLOCO-AGENTE.md`, sem as de handoff). É hook de comando, e não `prompt.compose`, porque o `cc-plugin-sec-default` das organizações pula os hooks de mod que mexem no contexto (medido em 2026-11-20).
 - **Resumo da sessão anterior:** a próxima sessão no mesmo projeto sabe o que aconteceu na anterior. A cada turno do agente principal, e uma última vez ao fechar, o mod reescreve no lugar o handoff da sessão por regra fixa (sem chamar modelo): até 10 pedidos do usuário, arquivos editados, último texto do assistente, no máximo 6.000 caracteres. Cobre sessão que cai sem fechar. Os handoffs ficam em `~/.claude/hypermemory/sessoes/<projeto>/handoff-AAAA-MM-DD-HHMMSS-<id>.md`, nunca na `memory/` do projeto (repo de time é versionado). Ao abrir uma sessão (`session.start`), o mod pega até 3 handoffs `status: open` do projeto, pede ao Haiku (`claude-haiku-5-5`, esforço baixo, 600 tokens, 8 s, só o corpo do handoff, sem histórico) para reescrever em texto corrido curto, ou usa o texto por regra se ele falhar, grava o resultado em `.resumo-<sessão>.md` na mesma pasta e passa o handoff para `status: claimed`. O hook de comando entrega esse resumo no primeiro prompt, uma vez só. Handoff já pego não volta. `/clear` não dispara o `session.start` e começa sem o resumo.
 - **Candidatos a memória:** na mesma abertura, o mod faz uma segunda chamada ao Haiku sobre o mesmo registro e junta ao resumo até 3 linhas `kind | texto` (decisão, armadilha, regra, procedimento). É sugestão: nada vai para a `memory/` do projeto, e o agente promove o que valer. O registro do handoff traz só pedidos, arquivos editados e a última resposta, então os candidatos são magros.
-- **Escopo:** nega, na hora da gravação, Write, Edit ou Bash (`>`, `tee`, `cp`, `mv`) que ponha memória pessoal numa pasta cujo `MEMORY.md` declara `hypermemory-scope: shared`, inclusive em subpastas. O que escapar dele (script indireto, variável vinda de fora) o `check` pega.
+- **Escopo:** nega, na hora da gravação, Write, Edit ou Bash (`>`, `tee`, `cp`, `mv`) que ponha memória pessoal numa pasta cujo `MEMORY.md` declara `thinkback-scope: shared`, inclusive em subpastas. O que escapar dele (script indireto, variável vinda de fora) o `check` pega.
 
 Falha de qualquer hook não trava a sessão. Precisa do `node` no `PATH`. Instale no Claude Code:
 
 ```
-/plugin install hypermemory-escopo --marketplace JaimeJunr/hypermemory
+/plugin install thinkback-escopo --marketplace JaimeJunr/hypermemory
 ```
 
 Responda `y` para adicionar o marketplace e escolha o escopo de usuário.
@@ -66,7 +66,7 @@ Os gates têm três camadas. **Commit e push** (lefthook, instalado pelo `bun in
 ## Envelhecimento
 
 ```sh
-hypermemory aging <pasta> [--days N]
+thinkback aging <pasta> [--days N]
 ```
 
 Lista as memórias sem toque há mais de N dias (padrão 180), da mais velha para a mais nova. A data é a mais recente entre `metadata.modified`, as datas "conferido em" e "medido em" do corpo e a data do arquivo. `pinned: true`, `status: superseded` e handoffs não aparecem. O comando só aponta: re-confira o fato (e escreva "conferido em AAAA-MM-DD"), substitua-o ou fixe-o com `pinned: true`. Não apaga nem edita nada.
@@ -85,7 +85,7 @@ Use `--scope personal|project|shared` para escolher o escopo de um novo destino 
 
 ## Versões
 
-As mudanças de cada versão estão no [CHANGELOG.md](CHANGELOG.md). O wrapper do repositório, `bin/hypermemory`, aceita `check`, `migrate`, `upgrade` e `init`. Quando `hypermemory` estiver no PATH, use `hypermemory upgrade <pasta>` para ver o plano e `hypermemory upgrade <pasta> --apply` para criar o backup e atualizar. Também é possível usar `bun run upgrade <pasta> [--apply]`.
+As mudanças de cada versão estão no [CHANGELOG.md](CHANGELOG.md). O wrapper do repositório, `bin/thinkback`, aceita `check`, `migrate`, `upgrade` e `init`. Para ter `thinkback` no PATH, ligue o wrapper (`ln -s <repo>/bin/thinkback ~/.local/bin/thinkback`; o link antigo `hypermemory` continua funcionando como atalho) e use `thinkback upgrade <pasta>` para ver o plano e `thinkback upgrade <pasta> --apply` para criar o backup e atualizar. Também é possível usar `bun run upgrade <pasta> [--apply]`.
 
 ## O que ficou de fora
 

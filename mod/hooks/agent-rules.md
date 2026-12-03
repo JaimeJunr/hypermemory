@@ -1,6 +1,6 @@
-## Memória (Hypermemory)
+## Memória (Thinkback)
 
-A memória nativa do Claude Code deste projeto segue o padrão Hypermemory. Continue gravando como o Claude Code já grava (um arquivo por fato, com `name`, `description` e `metadata.type`, e uma linha no `MEMORY.md`), mais o seguinte:
+A memória nativa do Claude Code deste projeto segue o padrão Thinkback. Continue gravando como o Claude Code já grava (um arquivo por fato, com `name`, `description` e `metadata.type`, e uma linha no `MEMORY.md`), mais o seguinte:
 
 - **Sessão anterior:** o resumo da sessão anterior neste projeto chega sozinho, no começo; o handoff da sessão atual é gravado sozinho, a cada turno. Não escreva handoff à mão. Leia as últimas 30 linhas de `LOG.md`.
 - **Tipo fino:** ponha `metadata.kind` (`profile`, `rule`, `decision`, `gotcha`, `procedure`, `concept`, `session` ou `reference`).

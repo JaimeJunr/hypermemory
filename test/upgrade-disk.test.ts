@@ -24,7 +24,7 @@ afterEach((): void => {
 });
 
 function fixture(name: string): string {
-  const directory: string = mkdtempSync(join(tmpdir(), `hypermemory-${name}-`));
+  const directory: string = mkdtempSync(join(tmpdir(), `thinkback-${name}-`));
   temporary.push(directory);
   return directory;
 }
@@ -118,8 +118,8 @@ test("package script and direct entry point upgrade real directories from dry-ru
 test("the in-repo wrapper dispatches through a symlink from a different working directory", (): void => {
   const parent: string = fixture("wrapper");
   const target: string = legacyDirectory(parent);
-  const wrapper: string = join(parent, "hypermemory");
-  symlinkSync(resolve("bin/hypermemory"), wrapper);
+  const wrapper: string = join(parent, "thinkback");
+  symlinkSync(resolve("bin/thinkback"), wrapper);
   const source: string = join(parent, "opt");
   mkdirSync(source);
   for (const [args, status, expected] of [
