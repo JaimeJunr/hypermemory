@@ -21,21 +21,21 @@ memory/            o esqueleto para copiar (plano, como o nativo)
 2. Ligue a pasta nativa a ela: `ln -s <projeto>/memory ~/.claude/projects/<projeto>/memory` (a pasta nativa precisa não existir ou estar vazia).
 3. Instale o mod `thinkback-escopo` (seção abaixo): ele entrega as regras ao agente e o resumo da sessão anterior, sem colar nada no `CLAUDE.md`.
 
-Use `thinkback init ~/.claude/hypermemory --scope personal --apply` para criar sua memória pessoal. Sem `--apply`, o comando mostra a alteração prevista. Em um índice do formato atual sem marcador de escopo, `--apply` insere o marcador na linha 2.
+Use `thinkback init ~/.claude/thinkback --scope personal --apply` para criar sua memória pessoal. Sem `--apply`, o comando mostra a alteração prevista. Em um índice do formato atual sem marcador de escopo, `--apply` insere o marcador na linha 2.
 
 ## Mod `thinkback-escopo`
 
 Instalado, o mod (em `mod/`) faz quatro coisas, sem nada no `CLAUDE.md`:
 
 - **Regras:** um hook de comando (`hooks/inject-context.mjs`, roda com o `node`) entrega ao agente, na abertura de cada sessão, as regras do Thinkback (`hooks/agent-rules.md`: as de `BLOCO-AGENTE.md`, sem as de handoff). É hook de comando, e não `prompt.compose`, porque o `cc-plugin-sec-default` das organizações pula os hooks de mod que mexem no contexto (medido em 2026-11-20).
-- **Resumo da sessão anterior:** a próxima sessão no mesmo projeto sabe o que aconteceu na anterior. A cada turno do agente principal, e uma última vez ao fechar, o mod reescreve no lugar o handoff da sessão por regra fixa (sem chamar modelo): até 10 pedidos do usuário, arquivos editados, último texto do assistente, no máximo 6.000 caracteres. Cobre sessão que cai sem fechar. Os handoffs ficam em `~/.claude/hypermemory/sessoes/<projeto>/handoff-AAAA-MM-DD-HHMMSS-<id>.md`, nunca na `memory/` do projeto (repo de time é versionado). Ao abrir uma sessão (`session.start`), o mod pega até 3 handoffs `status: open` do projeto, pede ao Haiku (`claude-haiku-5-5`, esforço baixo, 600 tokens, 8 s, só o corpo do handoff, sem histórico) para reescrever em texto corrido curto, ou usa o texto por regra se ele falhar, grava o resultado em `.resumo-<sessão>.md` na mesma pasta e passa o handoff para `status: claimed`. O hook de comando entrega esse resumo no primeiro prompt, uma vez só. Handoff já pego não volta. `/clear` não dispara o `session.start` e começa sem o resumo.
+- **Resumo da sessão anterior:** a próxima sessão no mesmo projeto sabe o que aconteceu na anterior. A cada turno do agente principal, e uma última vez ao fechar, o mod reescreve no lugar o handoff da sessão por regra fixa (sem chamar modelo): até 10 pedidos do usuário, arquivos editados, último texto do assistente, no máximo 6.000 caracteres. Cobre sessão que cai sem fechar. Os handoffs ficam em `~/.claude/thinkback/sessoes/<projeto>/handoff-AAAA-MM-DD-HHMMSS-<id>.md`, nunca na `memory/` do projeto (repo de time é versionado). Ao abrir uma sessão (`session.start`), o mod pega até 3 handoffs `status: open` do projeto, pede ao Haiku (`claude-haiku-5-5`, esforço baixo, 600 tokens, 8 s, só o corpo do handoff, sem histórico) para reescrever em texto corrido curto, ou usa o texto por regra se ele falhar, grava o resultado em `.resumo-<sessão>.md` na mesma pasta e passa o handoff para `status: claimed`. O hook de comando entrega esse resumo no primeiro prompt, uma vez só. Handoff já pego não volta. `/clear` não dispara o `session.start` e começa sem o resumo.
 - **Candidatos a memória:** na mesma abertura, o mod faz uma segunda chamada ao Haiku sobre o mesmo registro e junta ao resumo até 3 linhas `kind | texto` (decisão, armadilha, regra, procedimento). É sugestão: nada vai para a `memory/` do projeto, e o agente promove o que valer. O registro do handoff traz só pedidos, arquivos editados e a última resposta, então os candidatos são magros.
 - **Escopo:** nega, na hora da gravação, Write, Edit ou Bash (`>`, `tee`, `cp`, `mv`) que ponha memória pessoal numa pasta cujo `MEMORY.md` declara `thinkback-scope: shared`, inclusive em subpastas. O que escapar dele (script indireto, variável vinda de fora) o `check` pega.
 
 Falha de qualquer hook não trava a sessão. Precisa do `node` no `PATH`. Instale no Claude Code:
 
 ```
-/plugin install thinkback-escopo --marketplace JaimeJunr/hypermemory
+/plugin install thinkback-escopo --marketplace JaimeJunr/thinkback
 ```
 
 Responda `y` para adicionar o marketplace e escolha o escopo de usuário.
@@ -81,7 +81,7 @@ bun run migrate ai-memory --project <nome> <destino>
 
 Sem `--apply`, o comando só mostra o plano e não grava nada. Use `--from <pasta>` para indicar outra origem.
 
-Use `--scope personal|project|shared` para escolher o escopo de um novo destino (padrão `project`). Na migração do ai-memory, passe `--personal-dest ~/.claude/hypermemory` para enviar perfis à memória pessoal. Em destino `shared`, perfis são pulados se essa opção for omitida.
+Use `--scope personal|project|shared` para escolher o escopo de um novo destino (padrão `project`). Na migração do ai-memory, passe `--personal-dest ~/.claude/thinkback` para enviar perfis à memória pessoal. Em destino `shared`, perfis são pulados se essa opção for omitida.
 
 ## Versões
 

@@ -11,7 +11,7 @@ import {
 } from "./scope-rules";
 import { registerSessionHooks } from "./session-hooks";
 
-const PERSONAL_DIR: string = "~/.claude/hypermemory/";
+const PERSONAL_DIR: string = "~/.claude/thinkback/";
 
 type ReadText = (path: string) => Promise<string>;
 

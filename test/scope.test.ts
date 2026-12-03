@@ -49,7 +49,7 @@ function withFiles(scope: string, files: Record<string, string>): ReturnType<typ
 
 test("shared forbids user, profile, and boolean personal feedback with the received field", (): void => {
   const result: ReturnType<typeof runCli> = withFiles("shared", FILES);
-  const destination: string = "in the personal memory (~/.claude/hypermemory)";
+  const destination: string = "in the personal memory (~/.claude/thinkback)";
   expect(result.exitCode).toBe(1);
   expect(result.output.filter((line: string): boolean => line.includes(": scope:"))).toEqual([
     `habit.md: scope: received metadata.type "user" in a shared memory, expected it ${destination}`,
@@ -78,7 +78,7 @@ test("shared checks the scope of memories in subfolders such as archive/", (): v
   expect(result).toEqual({
     exitCode: 1,
     output: [
-      'archive/habit.md: scope: received metadata.type "user" in a shared memory, expected it in the personal memory (~/.claude/hypermemory)',
+      'archive/habit.md: scope: received metadata.type "user" in a shared memory, expected it in the personal memory (~/.claude/thinkback)',
     ],
   });
   expect(validate(markedIndex("<!-- thinkback-scope: project -->\n"), nested).exitCode).toBe(0);

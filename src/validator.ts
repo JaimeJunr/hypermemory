@@ -61,7 +61,7 @@ function validateSharedScope(memories: readonly MemoryFile[], issues: Issue[]): 
   for (const { file, metadata } of memories) {
     const field: string | undefined = personalField(metadata);
     if (field === undefined) continue;
-    const message: string = `scope: received ${field} in a shared memory, expected it in the personal memory (~/.claude/hypermemory)`;
+    const message: string = `scope: received ${field} in a shared memory, expected it in the personal memory (~/.claude/thinkback)`;
     issues.push({ file, message });
   }
 }

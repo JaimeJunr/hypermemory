@@ -86,7 +86,7 @@ test("apply refuses symlinked index files and a held directory lock", (): void =
   mkdirSync(target);
   writeFileSync(outside, LEGACY);
   symlinkSync(outside, join(target, "MEMORY.md"));
-  const lock: string = `${target}.hypermemory-write.lock`;
+  const lock: string = `${target}.thinkback-write.lock`;
   mkdirSync(lock);
   const blocked: ReturnType<typeof runUpgrade> = runUpgrade([target, "--apply"], fixedDisk());
   expect(blocked.exitCode).toBe(1);

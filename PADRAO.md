@@ -20,7 +20,7 @@ Alternativa: `autoMemoryDirectory` no `settings.json` (caminho absoluto ou come�
 
 A segunda linha de `MEMORY.md`, logo após o marcador do formato, pode declarar o escopo no comentário `<!-- thinkback-scope: personal|project|shared -->`. Escolha um dos três valores. Sem o marcador, o escopo é `project`.
 
-- **Pessoal (`personal`)** fica em `~/.claude/hypermemory`. Inclua `@~/.claude/hypermemory/MEMORY.md` em `~/.claude/CLAUDE.md` para carregá-la em toda sessão.
+- **Pessoal (`personal`)** fica em `~/.claude/thinkback`. Inclua `@~/.claude/thinkback/MEMORY.md` em `~/.claude/CLAUDE.md` para carregá-la em toda sessão.
 - **Projeto (`project`)** é a memória nativa de um repositório nesta máquina.
 - **Compartilhado (`shared`)** é a memória versionada num repositório que outras pessoas leem. Guarde nela só fatos do projeto.
 

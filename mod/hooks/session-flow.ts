@@ -40,7 +40,7 @@ export interface SessionIo {
 }
 
 async function sessionDir(io: SessionIo): Promise<string> {
-  return `${await io.home()}/.claude/hypermemory/sessoes/${projectSlug(await io.cwd())}`;
+  return `${await io.home()}/.claude/thinkback/sessoes/${projectSlug(await io.cwd())}`;
 }
 
 // Reescreve no lugar o handoff desta sessão (mesmo id curto): data e hora do nome são as do primeiro turno.

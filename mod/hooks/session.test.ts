@@ -2,7 +2,7 @@ import type { ModelCompleteResult, On } from "claude-code";
 import { expect, test } from "claude-code/testing";
 
 const SESSION = "abcdef12-3456";
-const DIR = "/home/u/.claude/hypermemory/sessoes/-repo";
+const DIR = "/home/u/.claude/thinkback/sessoes/-repo";
 const TURN = { answer: "ok", durationMs: 1, isAborted: false, turnId: "t1", reason: "answer" } as const;
 const MESSAGES = [
   { role: "user" as const, text: "conserta o login", toolUses: [] },
