@@ -7,17 +7,13 @@ e o projeto adota o [Versionamento Semântico 2.0.0](https://semver.org/lang/pt-
 
 ## [Unreleased]
 
-### Changed
-
-- Terceiro passo da troca de nome para Thinkback: a memória pessoal e os resumos de sessão passam a viver em `~/.claude/thinkback` (antes `~/.claude/hypermemory`), no mod, no CLI, nas mensagens e na documentação. Os arquivos temporários e a trava de escrita ganham o prefixo `.thinkback-`. **Quebra:** quem tem a pasta antiga precisa movê-la (`mv ~/.claude/hypermemory ~/.claude/thinkback`) e, se quiser, deixar um link com o nome antigo. A leitura dos marcadores antigos (`hypermemory-format`, `hypermemory-scope`) e da marca `<!-- hypermemory: entregue -->` continua, de propósito: memórias já gravadas, inclusive repositórios de contexto compartilhados com `scope: shared`, dependem dela, e perdê-la desligaria a trava de escopo.
-
-### Changed
-
-- Segundo passo da troca de nome para Thinkback: o CLI passa a ser `bin/thinkback` (`thinkback check | migrate | upgrade | init | aging`), o pacote vira `thinkback`, o plugin vira `thinkback-escopo` e o marketplace vira `thinkback`. README, PADRAO, BLOCO-AGENTE e as regras entregues pelo mod falam em Thinkback. `bin/hypermemory` continua existindo como atalho que repassa ao `thinkback`, para o link `~/.local/bin/hypermemory` de quem instalou antes não quebrar. **Quebra de instalação:** quem tem `hypermemory-escopo@hypermemory` ativo precisa trocar para `thinkback-escopo@thinkback`; o marketplace antigo deixa de listar o plugin quando for atualizado. Quem usa o CLI precisa ligar `bin/thinkback` no PATH (`ln -s <repo>/bin/thinkback ~/.local/bin/thinkback`), porque as mensagens do CLI agora mandam rodar `thinkback upgrade`. A pasta `~/.claude/hypermemory`, o repositório `JaimeJunr/hypermemory` e o nome do arquivo de trava `.hypermemory-write.lock` ficam como estão por enquanto.
+## [0.4.0] - 2026-12-03
 
 ### Changed
 
 - Primeiro passo da troca de nome para Thinkback: os marcadores que o código escreve na memória passam a ser `<!-- thinkback-format: N -->` e `<!-- thinkback-scope: ... -->`, e a marca de resumo entregue passa a ser `<!-- thinkback: entregue -->`. A leitura aceita os dois prefixos (`thinkback-` e `hypermemory-`), então memória e resumo já gravados continuam valendo sem migração. O CLI, o plugin `hypermemory-escopo` e a pasta `~/.claude/hypermemory` mantêm o nome por enquanto. Versão antiga do plugin ou do CLI não reconhece o marcador novo.
+- Segundo passo da troca de nome para Thinkback: o CLI passa a ser `bin/thinkback` (`thinkback check | migrate | upgrade | init | aging`), o pacote vira `thinkback`, o plugin vira `thinkback-escopo` e o marketplace vira `thinkback`. README, PADRAO, BLOCO-AGENTE e as regras entregues pelo mod falam em Thinkback. `bin/hypermemory` continua existindo como atalho que repassa ao `thinkback`, para o link `~/.local/bin/hypermemory` de quem instalou antes não quebrar. **Quebra de instalação:** quem tem `hypermemory-escopo@hypermemory` ativo precisa trocar para `thinkback-escopo@thinkback`; o marketplace antigo deixa de listar o plugin quando for atualizado. Quem usa o CLI precisa ligar `bin/thinkback` no PATH (`ln -s <repo>/bin/thinkback ~/.local/bin/thinkback`), porque as mensagens do CLI agora mandam rodar `thinkback upgrade`. A pasta `~/.claude/hypermemory`, o repositório `JaimeJunr/hypermemory` e o nome do arquivo de trava `.hypermemory-write.lock` ficam como estão por enquanto.
+- Terceiro passo da troca de nome para Thinkback: a memória pessoal e os resumos de sessão passam a viver em `~/.claude/thinkback` (antes `~/.claude/hypermemory`), no mod, no CLI, nas mensagens e na documentação. Os arquivos temporários e a trava de escrita ganham o prefixo `.thinkback-`. **Quebra:** quem tem a pasta antiga precisa movê-la (`mv ~/.claude/hypermemory ~/.claude/thinkback`) e, se quiser, deixar um link com o nome antigo. A leitura dos marcadores antigos (`hypermemory-format`, `hypermemory-scope`) e da marca `<!-- hypermemory: entregue -->` continua, de propósito: memórias já gravadas, inclusive repositórios de contexto compartilhados com `scope: shared`, dependem dela, e perdê-la desligaria a trava de escopo.
 
 ## [0.3.0] - 2026-11-24
 
@@ -62,7 +58,8 @@ e o projeto adota o [Versionamento Semântico 2.0.0](https://semver.org/lang/pt-
 
 Formato da memória: 1
 
-[Unreleased]: https://github.com/JaimeJunr/hypermemory/compare/v0.3.0...HEAD
-[0.3.0]: https://github.com/JaimeJunr/hypermemory/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/JaimeJunr/hypermemory/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/JaimeJunr/hypermemory/releases/tag/v0.1.0
+[Unreleased]: https://github.com/JaimeJunr/thinkback/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/JaimeJunr/thinkback/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/JaimeJunr/thinkback/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/JaimeJunr/thinkback/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/JaimeJunr/thinkback/releases/tag/v0.1.0
