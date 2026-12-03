@@ -7,7 +7,8 @@ case "${1-}" in
   upgrade) entry=upgrade ;;
   init) entry=init ;;
   aging) entry=aging-cli ;;
-  *) echo 'usage: thinkback <check | migrate | upgrade | init | aging> ...' >&2; exit 1 ;;
+  status) entry=report-cli ;;
+  *) echo 'usage: thinkback <check | migrate | upgrade | init | aging | status> ...' >&2; exit 1 ;;
 esac
 shift
 

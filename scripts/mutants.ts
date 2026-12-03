@@ -22,4 +22,19 @@ export const MUTANTS: readonly Mutant[] = [
   ),
   m("src/indexes.ts", "INDEX_LINE_LIMIT: number = 150", "INDEX_LINE_LIMIT: number = 151", "indexes: teto de linhas"),
   m("src/indexes.ts", "INDEX_BYTE_LIMIT: number = 25000", "INDEX_BYTE_LIMIT: number = 25001", "indexes: teto de bytes"),
+  m("mod/hooks/events-rules.ts", "{1,40}$/", "{1,4000}$/", "events: palavra de qualquer tamanho cabe no registro"),
+  m("mod/hooks/events-rules.ts", "return WORD.test(value);", "return true;", "events: texto livre entra no registro"),
+  m(
+    "src/report.ts",
+    'origin.startsWith("LOG.md")',
+    'origin.startsWith("")',
+    "report: todo origin conta como promovido",
+  ),
+  m("src/report.ts", "parsed.v <= EVENT_VERSION", "true", "report: versão futura do evento é lida"),
+  m(
+    "mod/hooks/session-flow.ts",
+    '"created" : "updated"',
+    '"updated" : "created"',
+    "flow: checkpoint criado e atualizado trocados",
+  ),
 ];

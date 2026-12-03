@@ -71,6 +71,14 @@ thinkback aging <pasta> [--days N]
 
 Lista as memórias sem toque há mais de N dias (padrão 180), da mais velha para a mais nova. A data é a mais recente entre `metadata.modified`, as datas "conferido em" e "medido em" do corpo e a data do arquivo. `pinned: true`, `status: superseded` e handoffs não aparecem. O comando só aponta: re-confira o fato (e escreva "conferido em AAAA-MM-DD"), substitua-o ou fixe-o com `pinned: true`. Não apaga nem edita nada.
 
+## Medição
+
+```sh
+thinkback status <pasta> [--thinkback <pasta-pessoal>] [--projeto <cwd>] [--days N]
+```
+
+Só lê. Mostra handoffs por status e por dia, resumos entregues, chamadas ao Haiku (ok, rule, failed), candidatos sugeridos e promovidos (memórias com `origin: LOG.md`), linhas do diário por semana, memórias sem toque e o uso das 150 linhas do índice. Os números de hooks vêm do registro de eventos em `~/.claude/thinkback/eventos/` (um JSONL por sessão e por escritor, `v: 1`, sem texto de conversa). `e2e/medir.sh` roda a medição com `claude -p` real num HOME temporário; o relatório da última medição está em `MEDICAO.md`.
+
 ## Migrar
 
 ```sh

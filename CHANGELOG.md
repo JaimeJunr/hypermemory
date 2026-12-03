@@ -7,6 +7,12 @@ e o projeto adota o [Versionamento Semântico 2.0.0](https://semver.org/lang/pt-
 
 ## [Unreleased]
 
+### Added
+
+- Registro de eventos dos hooks, para medir se o mod funciona: uma linha JSON por evento em `~/.claude/thinkback/eventos/` (`mod-<sessão>.jsonl`, gravado pelo mod, e `hook-<sessão>.jsonl`, gravado pelo hook de comando). Eventos: `session.start` e `hook.session_start` (com a origem startup, resume, clear ou compact), `handoffs.picked`, `haiku.summary` e `haiku.capture` (ok, rule ou failed), `summary.prepared`, `hook.prompt` (resumo entregue ou não) e `checkpoint.written`. Só entram números, booleanos e palavras curtas de uma lista fixa: nunca texto de conversa nem segredo. O formato leva `v: 1`; o leitor ignora linha quebrada e versão que não conhece. Falha ao registrar nunca trava a sessão.
+- Comando `thinkback status <pasta> [--thinkback <pasta-pessoal>] [--projeto <cwd>] [--days N]`, só leitura: handoffs por status e por dia, resumos entregues, uso do Haiku, candidatos sugeridos e promovidos (memórias com `origin: LOG.md`), linhas do diário por semana ISO, memórias sem toque (mesma regra do `aging`) e uso do orçamento de 150 linhas do índice.
+- `e2e/medir.sh`: medição com `claude -p` real num HOME temporário (handoff, resumo uma vez só, Haiku, candidatos, diário e retomada com `--resume`). Gasta cota; fora do CI.
+
 ## [0.4.0] - 2026-12-03
 
 ### Changed
