@@ -1,3 +1,0 @@
-#!/usr/bin/env bash
-# Atalho do nome antigo: o link ~/.local/bin/hypermemory de quem instalou antes da troca de nome aponta para cá.
-exec "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/thinkback" "$@"
