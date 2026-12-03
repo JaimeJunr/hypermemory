@@ -3,7 +3,7 @@ import type { MemoryFile } from "./frontmatter";
 import { type Issue, receivedIssue } from "./issue";
 import { markdownLines } from "./markdown";
 
-const INDEX_LINE_LIMIT: number = 150;
+export const INDEX_LINE_LIMIT: number = 150;
 const INDEX_BYTE_LIMIT: number = 25000;
 
 export function validateIndexBudget(content: string, issues: Issue[]): number {

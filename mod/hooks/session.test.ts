@@ -58,6 +58,9 @@ const answered: ModelCompleteResult = {
   usage: { input_tokens: 10, output_tokens: 5 },
 } as unknown as ModelCompleteResult;
 
+// Arquivos de handoff e resumo: o registro de eventos tem teste próprio.
+const without = (w: World): string[] => [...w.writes.keys()].filter((path) => !path.includes("/eventos/"));
+
 const START = { cwd: "/repo", surface: null, isInteractive: false } as const;
 const SUMMARY = `${DIR}/.resumo-${SESSION}.md`;
 
@@ -77,14 +80,14 @@ test("candidatos do modelo entram no resumo e nada é gravado na memória do pro
   await $.session.start(START);
   expect(w.writes.get(SUMMARY)).toContain("Candidatos a memória");
   expect(w.writes.get(SUMMARY)).toContain("- decision | Usar SQLite no cache");
-  expect([...w.writes.keys()].every((path) => path.startsWith(DIR))).toBe(true);
+  expect(without(w).every((path) => path.startsWith(DIR))).toBe(true);
 });
 
 test("sem handoff aberto o início não grava resumo nem chama o modelo", async ($, on) => {
   const w = world(on, {}, answered);
   on("session.start", () => ({ cwd: "/repo" }));
   await $.session.start(START);
-  expect(w.writes.size).toBe(0);
+  expect(without(w)).toHaveLength(0);
   expect(w.prompts).toHaveLength(0);
 });
 
@@ -103,7 +106,7 @@ test("o fim de cada turno do agente principal reescreve o handoff da sessão", a
   on("turn.complete", () => ({ text: "ok" }));
   await $.turn.complete(TURN);
   await $.turn.complete(TURN);
-  expect([...w.writes.keys()]).toEqual([`${DIR}/handoff-2026-11-20-120000-abcdef12.md`]);
+  expect(without(w)).toEqual([`${DIR}/handoff-2026-11-20-120000-abcdef12.md`]);
   expect(w.writes.get(`${DIR}/handoff-2026-11-20-120000-abcdef12.md`)).toContain("/repo/login.ts");
 });
 
@@ -120,7 +123,7 @@ test("session.end faz o último checkpoint", async ($, on) => {
   const w = world(on, {}, answered);
   on("session.end", () => ({ sessionId: SESSION }));
   await $.session.end(END);
-  expect(w.writes.size).toBe(1);
+  expect(without(w)).toHaveLength(1);
 });
 
 test("session.end com falha na leitura do transcript não trava a saída nem grava", async ($, on) => {
@@ -128,4 +131,36 @@ test("session.end com falha na leitura do transcript não trava a saída nem gra
   on("session.end", () => ({ sessionId: SESSION }));
   expect((await $.session.end(END)).sessionId).toBe(SESSION);
   expect(w.writes.size).toBe(0);
+});
+
+const EVENTS = "/home/u/.claude/thinkback/eventos/mod-abcdef12-3456.jsonl";
+const eventsOf = (w: World): { event: string; [key: string]: unknown }[] =>
+  (w.writes.get(EVENTS) ?? "")
+    .trim()
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => JSON.parse(line));
+
+test("o início da sessão grava os eventos do mod, sem texto de conversa", async ($, on) => {
+  const w = world(on, { [`${DIR}/handoff-2026-11-19-11111111.md`]: OPEN }, answered);
+  on("session.start", () => ({ cwd: "/repo" }));
+  await $.session.start({ cwd: "/repo", surface: "terminal", isInteractive: true });
+  const events = eventsOf(w);
+  expect(events.map((item) => item.event)).toEqual([
+    "session.start",
+    "handoffs.picked",
+    "haiku.summary",
+    "haiku.capture",
+    "summary.prepared",
+  ]);
+  expect(events[0]).toMatchObject({ v: 1, session: SESSION, project: "-repo", source: "terminal" });
+  expect(w.writes.get(EVENTS)).not.toContain("corpo por regra");
+});
+
+test("o fim do turno acrescenta o checkpoint ao mesmo arquivo de eventos", async ($, on) => {
+  const w = world(on, {}, answered);
+  on("turn.complete", () => ({ text: "ok" }));
+  await $.turn.complete(TURN);
+  await $.turn.complete(TURN);
+  expect(eventsOf(w).map((item) => item.outcome)).toEqual(["created", "updated"]);
 });

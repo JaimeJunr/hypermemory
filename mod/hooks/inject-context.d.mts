@@ -10,3 +10,11 @@ export function summaryPath(home: string, cwd: string, sessionId: string): strin
 export function contextFor(input: HookInput, home: string): string | undefined;
 export function answer(raw: string, home: string): string;
 export const DELIVERED: string;
+export function eventLine(
+  at: number,
+  event: string,
+  session: string,
+  project: string,
+  fields: Readonly<Record<string, unknown>>,
+): string;
+export function eventsPath(home: string, sessionId: string): string;

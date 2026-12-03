@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { CAPTURE_SYSTEM } from "../mod/hooks/capture-rules";
+import type { EventFields, EventName } from "../mod/hooks/events-rules";
 import { HAIKU_SUMMARY, parseHandoff, type TranscriptMessage } from "../mod/hooks/handoff-rules";
 import { summaryPath } from "../mod/hooks/inject-context.mjs";
 import { loadPrevious, prepareSummary, type SessionIo, writeCheckpoint } from "../mod/hooks/session-flow";
@@ -9,6 +10,7 @@ const DIR = "/home/u/.claude/thinkback/sessoes/-repo";
 class FakeSessionIo implements SessionIo {
   readonly files: Map<string, string>;
   readonly prompts: string[] = [];
+  readonly events: { event: string; fields: Record<string, string | number | boolean> }[] = [];
   constructor(
     files: Record<string, string> = {},
     private readonly reply: string | null | Error = "resumo curto",
@@ -29,6 +31,9 @@ class FakeSessionIo implements SessionIo {
   };
   listFiles = async (dir: string): Promise<string[]> =>
     [...this.files.keys()].filter((p) => p.startsWith(`${dir}/`)).map((p) => p.slice(dir.length + 1));
+  record = async (event: EventName, fields: EventFields): Promise<void> => {
+    this.events.push({ event, fields: { ...fields } });
+  };
   summarize = async (_system: string, prompt: string): Promise<string | undefined> => {
     this.prompts.push(prompt);
     if (this.reply instanceof Error) throw this.reply;
@@ -223,4 +228,62 @@ test("falha só na reescrita não descarta os candidatos: entram no corpo por re
   expect(text).toContain("corpo por regra");
   expect(text).toContain("- gotcha | Hook não roda no /clear");
   expect(io.files.get(file)).toContain("- gotcha | Hook não roda no /clear");
+});
+
+const kinds = (io: FakeSessionIo): string[] => io.events.map((item) => item.event);
+
+test("a abertura registra handoffs pegos, Haiku ok nas duas chamadas e resumo preparado", async () => {
+  const io = new FakeSessionIo(
+    { [`${DIR}/handoff-2026-11-19-11111111.md`]: open("11111111") },
+    "decision | Usar SQLite",
+  );
+  await prepareSummary(io, "sessao-nova-1");
+  expect(io.events).toEqual([
+    { event: "handoffs.picked", fields: { count: 1, carried: 0 } },
+    { event: "haiku.summary", fields: { outcome: "ok" } },
+    { event: "haiku.capture", fields: { outcome: "ok", candidates: 1 } },
+    { event: "summary.prepared", fields: { count: 1 } },
+  ]);
+});
+
+test("Haiku sem resposta registra regra; Haiku que lança registra falha; o resumo sai igual", async () => {
+  const silent = new FakeSessionIo({ [`${DIR}/handoff-2026-11-19-11111111.md`]: open("11111111") }, null);
+  await prepareSummary(silent, "sessao-nova-1");
+  expect(silent.events.filter((item) => item.event.startsWith("haiku")).map((item) => item.fields.outcome)).toEqual([
+    "rule",
+    "rule",
+  ]);
+  const broken = new FakeSessionIo({ [`${DIR}/handoff-2026-11-19-11111111.md`]: open("11111111") }, new Error("boom"));
+  await prepareSummary(broken, "sessao-nova-1");
+  expect(broken.events.filter((item) => item.event.startsWith("haiku")).map((item) => item.fields.outcome)).toEqual([
+    "failed",
+    "failed",
+  ]);
+  expect(broken.files.get(summaryPath(DIR.replace("/sessoes/-repo", ""), "/repo", "sessao-nova-1"))).toBeUndefined();
+  expect([...broken.files.keys()].some((path) => path.includes(".resumo-sessao-nova-1"))).toBe(true);
+});
+
+test("sem handoff aberto só registra que não pegou nada, e a sessão dona vê carried", async () => {
+  const none = new FakeSessionIo();
+  await prepareSummary(none, "s1");
+  expect(none.events).toEqual([{ event: "handoffs.picked", fields: { count: 0, carried: 0 } }]);
+  const again = new FakeSessionIo({ [`${DIR}/handoff-2026-11-19-11111111.md`]: open("11111111") });
+  await prepareSummary(again, "s2");
+  again.events.length = 0;
+  await prepareSummary(again, "s2");
+  expect(again.events[0]).toEqual({ event: "handoffs.picked", fields: { count: 0, carried: 1 } });
+  expect(kinds(again)).toEqual(["handoffs.picked", "summary.prepared"]);
+});
+
+test("o checkpoint registra criado e depois atualizado, e falha ao registrar não impede a gravação", async () => {
+  const io = new FakeSessionIo();
+  await writeCheckpoint(io, "abcdef12-0000", msgs);
+  await writeCheckpoint(io, "abcdef12-0000", msgs);
+  expect(io.events.map((item) => item.fields.outcome)).toEqual(["created", "updated"]);
+  const failing = new FakeSessionIo();
+  failing.record = async (): Promise<void> => {
+    throw new Error("disco cheio");
+  };
+  await writeCheckpoint(failing, "abcdef12-0000", msgs);
+  expect(failing.files.size).toBe(1);
 });
