@@ -12,10 +12,11 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$(mktemp -d /tmp/thinkback-medir.XXXXXX)"
+REAL_HOME="$HOME"
 export HOME="$WORK/home"
 PROJ="$WORK/proj"
 mkdir -p "$HOME/.claude" "$PROJ"
-ln -s "/home/$(id -un)/.claude/.credentials.json" "$HOME/.claude/.credentials.json"
+ln -s "$REAL_HOME/.claude/.credentials.json" "$HOME/.claude/.credentials.json"
 SLUG="$(printf '%s' "$PROJ" | sed 's/[^A-Za-z0-9]/-/g')"
 SESSOES="$HOME/.claude/thinkback/sessoes/$SLUG"
 EVENTOS="$HOME/.claude/thinkback/eventos"
