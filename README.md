@@ -85,7 +85,7 @@ Use `--scope personal|project|shared` para escolher o escopo de um novo destino 
 
 ## Versões
 
-As mudanças de cada versão estão no [CHANGELOG.md](CHANGELOG.md). O wrapper do repositório, `bin/thinkback`, aceita `check`, `migrate`, `upgrade` e `init`. Quando `hypermemory` estiver no PATH, use `thinkback upgrade <pasta>` para ver o plano e `thinkback upgrade <pasta> --apply` para criar o backup e atualizar. Também é possível usar `bun run upgrade <pasta> [--apply]`.
+As mudanças de cada versão estão no [CHANGELOG.md](CHANGELOG.md). O wrapper do repositório, `bin/thinkback`, aceita `check`, `migrate`, `upgrade` e `init`. Para ter `thinkback` no PATH, ligue o wrapper (`ln -s <repo>/bin/thinkback ~/.local/bin/thinkback`; o link antigo `hypermemory` continua funcionando como atalho) e use `thinkback upgrade <pasta>` para ver o plano e `thinkback upgrade <pasta> --apply` para criar o backup e atualizar. Também é possível usar `bun run upgrade <pasta> [--apply]`.
 
 ## O que ficou de fora
 

@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
-import { readFileSync, statSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, statSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 
 function json(path: string): Record<string, unknown> {
   return JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
@@ -37,4 +39,17 @@ test("os usos de aging e init citam thinkback", (): void => {
   };
   expect(output(["aging"])).toContain("usage: thinkback aging");
   expect(output(["init"])).toContain("thinkback init <dir>");
+});
+
+test("o link ~/.local/bin/hypermemory (symlink para o atalho) chega ao thinkback de outra pasta", (): void => {
+  const directory: string = mkdtempSync(join(tmpdir(), "thinkback-link-"));
+  try {
+    const link: string = join(directory, "hypermemory");
+    symlinkSync(resolve("bin/hypermemory"), link);
+    const result = run(link, ["desconhecido"]);
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr.toString()).toStartWith("usage: thinkback <check");
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
