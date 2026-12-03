@@ -7,6 +7,10 @@ e o projeto adota o [Versionamento Semântico 2.0.0](https://semver.org/lang/pt-
 
 ## [Unreleased]
 
+### Removed
+
+- O atalho `bin/hypermemory` (nome antigo do CLI) e o teste dele saem. **Quebra:** quem ainda tem um link `~/.local/bin/hypermemory` apontando para ele precisa trocá-lo por um link para `bin/thinkback`.
+
 ## [0.5.0] - 2026-12-03
 
 ### Changed
