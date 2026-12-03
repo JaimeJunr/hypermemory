@@ -39,14 +39,21 @@ export const MUTANTS: readonly Mutant[] = [
   ),
   m(
     "mod/hooks/inject-context.mjs",
-    'source === "resume" && alreadyDelivered',
-    "alreadyDelivered",
-    "inject: clear e compact também pulam o resumo",
+    'if (source !== "resume")',
+    "if (false)",
+    "inject: clear e compact não apagam a decisão da retomada",
   ),
   m(
     "mod/hooks/inject-context.mjs",
-    'source === "resume" && alreadyDelivered',
-    'source === "resume"',
+    'if (source !== "resume")',
+    "if (true)",
+    "inject: a segunda retomada sem prompt apaga a decisão",
+  ),
+  m("mod/hooks/inject-context.mjs", "withoutMark(text) === before", "true", "inject: resumo novo da retomada é pulado"),
+  m(
+    "mod/hooks/inject-context.mjs",
+    "else if (alreadyDelivered && text !== undefined)",
+    "else if (text !== undefined)",
     "inject: resume pula resumo que nunca foi entregue",
   ),
 ];

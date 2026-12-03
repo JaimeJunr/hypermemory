@@ -180,3 +180,45 @@ test("resume sem resumo nenhum não deixa rastro nem trava", (): void => {
     done();
   }
 });
+
+test("duas retomadas seguidas sem prompt no meio ainda pulam o resumo já entregue", (): void => {
+  const { home, done } = disk();
+  try {
+    seed(home, "## Resumo da sessão anterior\n\nOnde parou: notas.txt");
+    expect(prompt(home)).toContain("notas.txt");
+    reopen(home, "resume");
+    reopen(home, "resume");
+    expect(prompt(home)).toBeUndefined();
+  } finally {
+    done();
+  }
+});
+
+test("retomada cujo resumo reescrito traz handoff novo entrega o resumo novo", (): void => {
+  const { home, done } = disk();
+  try {
+    const path: string = seed(home, "## Resumo da sessão anterior\n\nOnde parou: notas.txt");
+    expect(prompt(home)).toContain("notas.txt");
+    contextFor({ hook_event_name: "SessionStart", source: "resume", session_id: SESSION, cwd: CWD }, home);
+    writeFileSync(path, "## Resumo da sessão anterior\n\nOnde parou: notas.txt\n\n### handoff-novo\n\nfalta o deploy");
+    expect(prompt(home)).toContain("falta o deploy");
+    expect(readFileSync(path, "utf8").startsWith(DELIVERED)).toBe(true);
+    expect(prompt(home)).toBeUndefined();
+  } finally {
+    done();
+  }
+});
+
+test("o resumo novo da retomada ainda entra depois de duas retomadas sem prompt", (): void => {
+  const { home, done } = disk();
+  try {
+    const path: string = seed(home, "## Resumo da sessão anterior\n\nOnde parou: notas.txt");
+    expect(prompt(home)).toContain("notas.txt");
+    reopen(home, "resume");
+    contextFor({ hook_event_name: "SessionStart", source: "resume", session_id: SESSION, cwd: CWD }, home);
+    writeFileSync(path, "## Resumo da sessão anterior\n\nOnde parou: outra coisa");
+    expect(prompt(home)).toContain("outra coisa");
+  } finally {
+    done();
+  }
+});

@@ -4,7 +4,7 @@
 // no session.start (session-flow.ts, prepareSummary).
 
 import { appendFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Mesma marca de handoff-rules.ts (DELIVERED_MARK): a sessão seguinte só reaproveita resumo sem ela.
@@ -79,11 +79,18 @@ function readOrUndefined(path) {
 }
 
 // A retomada (--resume) traz o transcript antigo, que já tem o resumo entregue: reentregar só o duplica. O hook
-// roda antes do session.start do mod (que reescreve o resumo sem a marca), então é aqui que se sabe se a sessão
-// já o recebeu; a decisão fica num arquivo ao lado até o primeiro prompt. clear, compact e startup entregam.
+// roda antes do session.start do mod (que reescreve o resumo sem a marca), então é aqui que se sabe o que a sessão
+// já recebeu: o texto entregue fica em `.retomada-<sessão>` até o primeiro prompt, que só pula o resumo se o
+// reescrito for igual a ele (handoff novo pego na retomada entra). Retomadas seguidas sem prompt mantêm o
+// marcador. clear, compact e startup entregam e o apagam.
 /** @param {string} path */
 function resumedPath(path) {
-  return path.replace(/\.resumo-/, ".retomada-");
+  return join(dirname(path), basename(path).replace(/^\.resumo-/, ".retomada-"));
+}
+
+/** @param {string} text */
+function withoutMark(text) {
+  return text.replace(/^<!-- (?:thinkback|hypermemory): entregue -->\n/, "");
 }
 
 /** @param {string} path @param {string} source */
@@ -92,8 +99,8 @@ function noteResume(path, source) {
   try {
     const text = readOrUndefined(path);
     const alreadyDelivered = text?.startsWith(DELIVERED) || text?.startsWith(LEGACY_DELIVERED);
-    if (source === "resume" && alreadyDelivered) writeFileSync(marker, "");
-    else rmSync(marker, { force: true });
+    if (source !== "resume") rmSync(marker, { force: true });
+    else if (alreadyDelivered && text !== undefined) writeFileSync(marker, withoutMark(text));
   } catch {
     // sem a marca, a retomada entrega como antes
   }
@@ -103,17 +110,19 @@ function noteResume(path, source) {
 /** @param {string} path @returns {{ text: string | undefined, outcome: string }} */
 function deliverOnce(path) {
   const text = readOrUndefined(path);
+  const marker = resumedPath(path);
+  const before = readOrUndefined(marker);
+  if (before !== undefined) rmSync(marker, { force: true });
   if (text === undefined) return { text: undefined, outcome: "none" };
   const delivered = text.startsWith(DELIVERED) || text.startsWith(LEGACY_DELIVERED);
-  const marker = resumedPath(path);
-  if (readOrUndefined(marker) !== undefined) {
-    rmSync(marker, { force: true });
+  if (before !== undefined && withoutMark(text) === before) {
     if (!delivered) writeFileSync(path, `${DELIVERED}\n${text}`);
     return { text: undefined, outcome: "resume_skipped" };
   }
-  if (delivered) return { text: undefined, outcome: "already" };
-  writeFileSync(path, `${DELIVERED}\n${text}`);
-  return { text, outcome: "delivered" };
+  if (delivered && before === undefined) return { text: undefined, outcome: "already" };
+  const body = withoutMark(text);
+  writeFileSync(path, `${DELIVERED}\n${body}`);
+  return { text: body, outcome: "delivered" };
 }
 
 /**

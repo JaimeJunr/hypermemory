@@ -9,7 +9,7 @@ e o projeto adota o [Versionamento Semântico 2.0.0](https://semver.org/lang/pt-
 
 ### Changed
 
-- A retomada (`--resume`) não reentrega mais o resumo da sessão anterior quando a sessão já o recebeu: o transcript antigo volta com o resumo dentro e a segunda entrega só o duplicava (medido em 2026-12-03 com `claude -p`: `hook.session_start source=resume` seguido de `hook.prompt delivered=true`). `startup`, `clear` e `compact` seguem entregando, e a retomada de sessão que fechou antes de receber o resumo também. O hook de comando decide no `SessionStart`, que roda antes do `session.start` do mod, e guarda a decisão em `.retomada-<sessão>` até o primeiro prompt; o evento `hook.prompt` ganha `outcome` (`delivered`, `already`, `resume_skipped`, `none`).
+- A retomada (`--resume`) não reentrega mais o resumo da sessão anterior quando a sessão já o recebeu: o transcript antigo volta com o resumo dentro e a segunda entrega só o duplicava (medido em 2026-12-03 com `claude -p`: `hook.session_start source=resume` seguido de `hook.prompt delivered=true`). `startup`, `clear` e `compact` seguem entregando, e a retomada de sessão que fechou antes de receber o resumo também. O hook de comando decide no `SessionStart`, que roda antes do `session.start` do mod, e guarda o texto já entregue em `.retomada-<sessão>` até o primeiro prompt, que só pula o resumo se o reescrito for igual a ele (handoff novo pego na retomada entra); retomadas seguidas sem prompt mantêm o marcador; o evento `hook.prompt` ganha `outcome` (`delivered`, `already`, `resume_skipped`, `none`).
 
 ### Added
 
