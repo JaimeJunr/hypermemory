@@ -3,8 +3,8 @@
 // rodar com o node, sem build: entrega as regras na abertura e, no primeiro prompt, o resumo que o mod preparou
 // no session.start (session-flow.ts, prepareSummary).
 
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { appendFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Mesma marca de handoff-rules.ts (DELIVERED_MARK): a sessão seguinte só reaproveita resumo sem ela.
@@ -78,13 +78,66 @@ function readOrUndefined(path) {
   }
 }
 
+// A retomada (--resume) traz o transcript antigo, que já tem o resumo entregue: reentregar só o duplica. O hook
+// roda antes do session.start do mod (que reescreve o resumo sem a marca), então é aqui que se sabe o que a sessão
+// já recebeu: o texto entregue fica em `.retomada-<sessão>` até o primeiro prompt, que só pula o resumo se o
+// reescrito for igual a ele (handoff novo pego na retomada entra). Retomadas seguidas sem prompt mantêm o
+// marcador. clear, compact e startup entregam e o apagam.
+/** @param {string} path */
+function resumedPath(path) {
+  return join(dirname(path), basename(path).replace(/^\.resumo-/, ".retomada-"));
+}
+
+/** @param {string} text */
+function withoutMark(text) {
+  return text.replace(/^<!-- (?:thinkback|hypermemory): entregue -->\n/, "");
+}
+
+/** @param {string} path @param {string} source */
+function noteResume(path, source) {
+  const marker = resumedPath(path);
+  try {
+    const text = readOrUndefined(path);
+    const alreadyDelivered = text?.startsWith(DELIVERED) || text?.startsWith(LEGACY_DELIVERED);
+    if (source !== "resume") rmSync(marker, { force: true });
+    else if (alreadyDelivered && text !== undefined) writeFileSync(marker, withoutMark(text));
+  } catch {
+    // sem a marca, a retomada entrega como antes
+  }
+}
+
 // O resumo vai uma vez só; a marca fica no arquivo, que continua lá para conferência.
-/** @param {string} path @returns {string | undefined} */
+/** @param {string} path @returns {{ text: string | undefined, outcome: string }} */
 function deliverOnce(path) {
   const text = readOrUndefined(path);
-  if (text === undefined || text.startsWith(DELIVERED) || text.startsWith(LEGACY_DELIVERED)) return undefined;
-  writeFileSync(path, `${DELIVERED}\n${text}`);
-  return text;
+  const marker = resumedPath(path);
+  const before = readOrUndefined(marker);
+  if (before !== undefined) rmSync(marker, { force: true });
+  if (text === undefined) return { text: undefined, outcome: "none" };
+  const delivered = text.startsWith(DELIVERED) || text.startsWith(LEGACY_DELIVERED);
+  if (before !== undefined && withoutMark(text) === before) {
+    if (!delivered) writeFileSync(path, `${DELIVERED}\n${text}`);
+    return { text: undefined, outcome: "resume_skipped" };
+  }
+  if (delivered && before === undefined) return { text: undefined, outcome: "already" };
+  const body = withoutMark(text);
+  writeFileSync(path, `${DELIVERED}\n${body}`);
+  return { text: body, outcome: "delivered" };
+}
+
+/**
+ * @param {{ hook_event_name: string, session_id: string, cwd: string, source?: string }} input
+ * @param {string} home
+ * @returns {{ context: string | undefined, outcome: string }}
+ */
+function decide(input, home) {
+  if (input.hook_event_name === "SessionStart") {
+    noteResume(summaryPath(home, input.cwd, input.session_id), input.source ?? "");
+    return { context: readOrUndefined(RULES_PATH), outcome: "rules" };
+  }
+  if (input.hook_event_name !== "UserPromptSubmit") return { context: undefined, outcome: "none" };
+  const { text, outcome } = deliverOnce(summaryPath(home, input.cwd, input.session_id));
+  return { context: text, outcome };
 }
 
 /**
@@ -93,9 +146,7 @@ function deliverOnce(path) {
  * @returns {string | undefined} o additionalContext, ou undefined para não acrescentar nada
  */
 export function contextFor(input, home) {
-  if (input.hook_event_name === "SessionStart") return readOrUndefined(RULES_PATH);
-  if (input.hook_event_name !== "UserPromptSubmit") return undefined;
-  return deliverOnce(summaryPath(home, input.cwd, input.session_id));
+  return decide(input, home).context;
 }
 
 /**
@@ -105,10 +156,10 @@ export function contextFor(input, home) {
 export function answer(raw, home) {
   try {
     const input = JSON.parse(raw);
-    const context = contextFor(input, home);
+    const { context, outcome } = decide(input, home);
     if (input.hook_event_name === "SessionStart") record(home, input, "hook.session_start", { source: input.source });
     if (input.hook_event_name === "UserPromptSubmit")
-      record(home, input, "hook.prompt", { delivered: context !== undefined });
+      record(home, input, "hook.prompt", { delivered: context !== undefined, outcome });
     if (context === undefined) return "";
     return JSON.stringify({ hookSpecificOutput: { hookEventName: input.hook_event_name, additionalContext: context } });
   } catch {
